@@ -1,0 +1,73 @@
+{
+  "slug": "gestorias-sabadell",
+  "nicho": "gestorias",
+  "ciudad": "Sabadell",
+  "publishDate": "2026-11-30",
+  "metaTitle": "Diseño web para gestorías en Sabadell | Agutidesigns",
+  "metaDescription": "Web para gestorías y asesorías de Sabadell: servicios por página para autónomos y pymes del Vallès, primera consulta online y recordatorios.",
+  "h1": "Diseño web para gestorías y asesorías en Sabadell",
+  "intro": "Un autónomo o el dueño de un taller de Sabadell que necesita gestoría busca algo muy concreto: «alta de autónomo», «gestoría laboral», «declaración de la renta». Creamos una web donde cada servicio tiene su propia página, queda claro qué documentación hace falta y se pide una primera consulta sin llamar en horario de oficina, para que te encuentren quienes buscan gestoría en Sabadell y el Vallès Occidental.",
+  "nota": "Sabadell tiene un tejido de pequeña y mediana empresa, comercio y autónomos muy amplio. Quien monta o gestiona un negocio quiere una gestoría cercana que explique las cosas sin jerga, y eso se nota ya en la web.",
+  "problemas": [
+    {
+      "t": "Consultas repetidas que ocupan al equipo",
+      "d": "Qué papeles hacen falta, cuándo vence cada trámite, cuánto tarda un alta. Si la web no lo explica, cada duda acaba en una llamada o un correo que quita tiempo a trabajo facturable."
+    },
+    {
+      "t": "Búsquedas por trámite, no por «gestoría»",
+      "d": "El cliente escribe «cambio de titularidad de vehículo» o «alta de autónomo en Sabadell». Sin una página para cada servicio, Google no tiene a qué darte visibilidad en esas búsquedas."
+    },
+    {
+      "t": "Temporadas de mucha carga",
+      "d": "En épocas de presentación de impuestos el teléfono no da abasto. El cliente nuevo que no consigue contacto rápido se va a la siguiente gestoría de la lista."
+    },
+    {
+      "t": "Clientes que se olvidan de enviar la documentación",
+      "d": "Si cada recordatorio se hace a mano, algunos se retrasan y el equipo termina persiguiendo documentos en lugar de tramitar."
+    }
+  ],
+  "solucion": [
+    {
+      "t": "Una página por servicio",
+      "d": "Autónomos, sociedades, laboral y nóminas, fiscalidad, trámites de tráfico, herencias… cada uno explicado en lenguaje claro, con la documentación habitual y su botón para pedir consulta."
+    },
+    {
+      "t": "Primera consulta online o presencial",
+      "d": "El cliente elige si prefiere videollamada o visita a tu despacho y reserva hueco desde el móvil, sin esperar a que alguien conteste."
+    },
+    {
+      "t": "SEO local en Sabadell y el Vallès",
+      "d": "Trabajamos tu ficha de Google y las páginas de la web con Sabadell y los municipios cercanos que atiendes. No prometemos posiciones concretas, pero sí una presencia local bien cuidada."
+    },
+    {
+      "t": "Recordatorios de documentación y vencimientos",
+      "d": "Avisos automáticos para que el cliente envíe lo que falta o conozca la fecha de un trámite, y menos persecución manual."
+    },
+    {
+      "t": "Asistente IA para las dudas de siempre",
+      "d": "Responde a cualquier hora qué documentos hacen falta para un alta o cómo pedir cita, y pasa a tu equipo lo que requiere criterio de un profesional."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Puedo publicar los servicios que ofrece mi gestoría uno a uno?",
+      "a": "Sí. Acordamos contigo cuáles son los que más te interesa captar y cada uno tiene su propia página, con texto pensado para quien lo busca."
+    },
+    {
+      "q": "¿La web puede recoger documentos de los clientes?",
+      "a": "Podemos preparar un formulario de contacto y de envío de datos básicos. Para documentación sensible recomendamos usar la herramienta segura que ya utilices y te ayudamos a enlazarla."
+    },
+    {
+      "q": "¿Es compatible con el programa de gestión que usamos?",
+      "a": "Depende del programa. Lo revisamos contigo al inicio y conectamos lo que sea viable, sin prometer integraciones que no existan."
+    },
+    {
+      "q": "¿Trabajáis solo en Sabadell?",
+      "a": "Trabajamos con negocios de toda España, en remoto. Si tu despacho está en Sabadell o en el área metropolitana de Barcelona, también podemos vernos en persona."
+    },
+    {
+      "q": "¿Cómo empezamos?",
+      "a": "Nos dejas tus datos, preparamos una propuesta personalizada con una demo de cómo quedaría tu web y te la enseñamos en una llamada corta."
+    }
+  ]
+}
