@@ -1,7 +1,8 @@
 // Landing dental: qué hace cada agente, qué no hace nunca, su cupo y a qué se conecta.
 // Las conexiones salen de la misma lista que usa el panel (src/pages/app/conexiones.js): no se anuncia nada que no exista.
 import { useState } from 'react';
-import { Check, Ban, Plug, Gauge, Link2, UserCheck } from 'lucide-react';
+import { Check, Ban, Plug, Gauge, Link2, UserCheck, Mail, MessageSquareText, CalendarDays } from 'lucide-react';
+import { siWhatsapp, siGooglemaps, siGooglecalendar, siGmail, siInstagram, siFacebook, siTiktok, siGoogleanalytics, siGooglesearchconsole, siGoogledrive, siWordpress, siHubspot } from 'simple-icons';
 import { DEPARTAMENTOS } from '../../data/oficinaSaas';
 import { HERRAMIENTAS, HERRAMIENTA } from '../../pages/app/conexiones';
 import './TodoLoQueHace.css';
@@ -42,25 +43,36 @@ const DETALLE = {
 };
 
 const PROGRAMAS_CITAS = [
-  { n: 'Google Calendar', m: 'Conexión directa', on: true },
-  { n: 'Agenda del panel', m: 'Incluida', on: true },
-  { n: 'Gesden', m: 'La recepción confirma' },
-  { n: 'Dentalink', m: 'La recepción confirma' },
-  { n: 'Clinic Cloud', m: 'La recepción confirma' },
-  { n: 'Otro programa', m: 'La recepción confirma' },
+  { id: 'google_calendar', n: 'Google Calendar', m: 'Conexión directa', on: true },
+  { id: 'panel', n: 'Agenda del panel', m: 'Incluida', on: true },
+  { id: 'gesden', n: 'Gesden', web: 'gesden.es', color: '#0072bc', m: 'La recepción confirma' },
+  { id: 'dentalink', n: 'Dentalink', web: 'softwaredentalink.com', color: '#2d6cdf', m: 'La recepción confirma' },
+  { id: 'clinic_cloud', n: 'Clinic Cloud', web: 'clinic-cloud.com', color: '#00a6a6', m: 'La recepción confirma' },
+  { id: 'otro', n: 'Otro programa', color: '#334155', m: 'La recepción confirma' },
 ];
 const CRMS = [
-  { n: 'HubSpot', m: 'Conexión directa', on: true },
-  { n: 'Pipedrive', m: 'Conexión directa', on: true },
-  { n: 'Otros CRM', m: 'Por webhook' },
+  { id: 'hubspot', n: 'HubSpot', m: 'Conexión directa', on: true },
+  { id: 'pipedrive', n: 'Pipedrive', web: 'pipedrive.com', color: '#1a1a1a', m: 'Conexión directa', on: true },
+  { id: 'otros', n: 'Otros CRM', color: '#334155', m: 'Por webhook' },
 ];
 
 // Textos en clave de clínica (la lista del panel es general).
 const QUE_DENTAL = { whatsapp: 'Tus agentes contestan y recogen las peticiones de cita por el WhatsApp de la clínica.', gmail: 'Contestar correos de pacientes y hacer el seguimiento de presupuestos.', outlook: 'Lo mismo que Gmail, si la clínica usa Outlook o Microsoft 365.' };
 const queDe = (h) => QUE_DENTAL[h.id] || h.que;
 
+// Logo real de cada herramienta: icono de marca (simple-icons); Outlook y el chat de la web con un icono propio;
+// los programas sin icono de marca, con el icono oficial de su web (y sus iniciales si no carga).
+const SI = { whatsapp: siWhatsapp, google_business: siGooglemaps, google_calendar: siGooglecalendar, gmail: siGmail, instagram: siInstagram, facebook: siFacebook, tiktok: siTiktok, google_analytics: siGoogleanalytics, search_console: siGooglesearchconsole, google_drive: siGoogledrive, wordpress: siWordpress, hubspot: siHubspot };
+const LUCIDE = { outlook: [Mail, '#0a64d6'], web_chat: [MessageSquareText, '#0047ff'], panel: [CalendarDays, '#0f766e'] };
+
 function Logo({ h }) {
-  return <span className="tq-logo" style={{ background: h.color }} aria-hidden="true">{h.letra}</span>;
+  const [mal, setMal] = useState(false);
+  const ic = SI[h.id];
+  if (ic) return <span className="tq-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d={ic.path} fill={h.id === 'tiktok' ? '#000' : `#${ic.hex}`} /></svg></span>;
+  const lu = LUCIDE[h.id];
+  if (lu) { const [I, c] = lu; return <span className="tq-logo" aria-hidden="true"><I size={20} color={c} strokeWidth={2.2} /></span>; }
+  if (h.web && !mal) return <span className="tq-logo" aria-hidden="true"><img src={`https://www.google.com/s2/favicons?domain=${h.web}&sz=64`} alt="" width="22" height="22" loading="lazy" onError={() => setMal(true)} onLoad={(e) => { if (e.currentTarget.naturalWidth < 32) setMal(true); }} /></span>;
+  return <span className="tq-logo tq-logo--txt" style={{ background: h.color || '#0f766e' }} aria-hidden="true">{(h.nombre || h.n).split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase()}</span>;
 }
 
 export default function TodoLoQueHace() {
@@ -102,13 +114,13 @@ export default function TodoLoQueHace() {
               {det.programas && (
                 <div className="tq-prog">
                   <p>Tu programa de citas</p>
-                  <ul>{PROGRAMAS_CITAS.map((p) => <li key={p.n} className={p.on ? 'is-on' : ''}>{p.on ? <Link2 size={13} /> : <UserCheck size={13} />}<b>{p.n}</b><small>{p.m}</small></li>)}</ul>
+                  <ul>{PROGRAMAS_CITAS.map((p) => <li key={p.n} className={p.on ? 'is-on' : ''}><Logo h={p} /><b>{p.n}</b><small>{p.on ? <Link2 size={11} /> : <UserCheck size={11} />} {p.m}</small></li>)}</ul>
                 </div>
               )}
               {det.crm && (
                 <div className="tq-prog">
                   <p>Tu CRM</p>
-                  <ul>{CRMS.map((p) => <li key={p.n} className={p.on ? 'is-on' : ''}>{p.on ? <Link2 size={13} /> : <Plug size={13} />}<b>{p.n}</b><small>{p.m}</small></li>)}</ul>
+                  <ul>{CRMS.map((p) => <li key={p.n} className={p.on ? 'is-on' : ''}><Logo h={p} /><b>{p.n}</b><small>{p.on ? <Link2 size={11} /> : <Plug size={11} />} {p.m}</small></li>)}</ul>
                 </div>
               )}
             </div>
@@ -136,7 +148,7 @@ export default function TodoLoQueHace() {
               </li>
             ))}
             <li className="tq-grid__prog">
-              <span className="tq-logo" style={{ background: '#0f766e' }} aria-hidden="true">+</span>
+              <span className="tq-logos">{PROGRAMAS_CITAS.slice(2, 5).map((p) => <Logo key={p.id} h={p} />)}</span>
               <div>
                 <b>Gesden, Dentalink, Clinic Cloud y otros</b>
                 <p>Sin conexión directa por ahora: la Oficina recoge la petición y la recepción la confirma en el panel con un clic.</p>
