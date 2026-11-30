@@ -1,19 +1,29 @@
 // Landing de la Oficina de IA solo para clínicas dentales (dental.agutidesigns.io).
-// Copia aparte del producto general: la landing de agutidesigns.io/oficina-ia no se toca.
-import { useRef } from 'react';
-import { ArrowRight, Check, CalendarCheck, CalendarClock, MessageCircle, Star, MapPin, Share2, FileText, ShieldCheck, Lock, Server, UserCheck, Ban, Smartphone, Bell, Clock3, Stethoscope } from 'lucide-react';
+// Copia aparte del producto general con el mismo diseño que agutidesigns.io/oficina-ia, que no se toca.
+import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { ArrowRight, Check, CalendarCheck, CalendarClock, MessageCircle, Star, MapPin, Share2, FileText, ShieldCheck, Lock, Server, UserCheck, Ban, Bell, Clock3, ChevronDown, Headphones, Bot, PenLine, LayoutDashboard } from 'lucide-react';
 import Configurador from '../components/oficina/Configurador';
 import { DEPARTAMENTOS, PRECIO_SUELTO, precioOficina, DIAS_PRUEBA } from '../data/oficinaSaas';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import CookieBanner from '../components/ui/LazyCookieBanner';
-import { Faq, LeadSection } from '../components/site/Sections';
-import { useAparecer, RompeElNo } from '../components/oficina/Animado';
-import '../components/oficina/Animado.css';
+import { Process, Faq, LeadSection } from '../components/site/Sections';
 import useSeo from '../hooks/useSeo';
+import '../components/oficina/Oficina3D.css';
+import { useAparecer, useSalidaHero, FraseScroll, RompeElNo, Balanza, Cierre, BotonFlotante } from '../components/oficina/Animado';
+import '../components/oficina/Animado.css';
+import { AgentesIlustrados, Cinta, PanelEnVivo, DiaEnLaOficina, IlClientes, IlGoogle, IlVentas, IlContenido } from '../components/oficina/Ilustraciones';
+import '../components/oficina/Ilustraciones.css';
+import { VELA_IA } from '../data/casosIA';
 import { VELA } from '../data/caseStudy';
+import { Cuenta } from './CasoIA';
 import { urlPanel } from '../lib/panelRuta';
+import './CasoIA.css';
+import './OficinaIA.css';
 import './OficinaDental.css';
+
+const Oficina3D = lazy(() => import('../components/oficina/Oficina3D'));
+const ClinicaHero3D = lazy(() => import('../components/oficina/ClinicaHero3D'));
 
 const PACK = ['atencion', 'citas', 'google'];
 const PRECIO_PACK = precioOficina(PACK.length);
@@ -23,13 +33,6 @@ const SEO = {
   description: `Tu clínica dental atiende por WhatsApp las 24 horas, recoge las peticiones de cita para que la recepción las confirme y cuida tu ficha de Google. Mantienes tu número y tu programa de citas. Desde ${PRECIO_SUELTO} €/mes.`,
 };
 
-const DIA = [
-  { I: CalendarCheck, t: 'Peticiones de cita, listas para confirmar', d: 'El paciente escribe a las 23:40. El agente recoge nombre, teléfono, motivo y cuándo le va bien, y por la mañana la recepción la confirma con un clic.' },
-  { I: CalendarClock, t: 'Huecos libres', d: 'Si marcas franjas libres orientativas en el panel, el agente las propone. Si no, dice «te confirmamos la hora en breve» y no promete nada.' },
-  { I: Star, t: 'Reseñas y ficha de Google', d: 'Responde las reseñas con el tono de la clínica y mantiene la ficha al día. Las reseñas delicadas pasan antes por ti.' },
-  { I: FileText, t: 'Presupuestos que no se enfrían', d: 'Quien pidió presupuesto de una ortodoncia o un implante y no volvió a escribir recibe un seguimiento, con el mensaje que tú apruebas.' },
-  { I: Bell, t: 'Recordatorios, si los quieres', d: 'El día antes, por WhatsApp. Si ya los manda tu programa de citas, se desactivan aquí: nunca llegan dos.' },
-];
 
 const PROGRAMAS = [
   { n: 'Google Calendar', modo: 'Conexión directa', on: true, d: 'La Oficina lee tus huecos y apunta en tu calendario cada cita que confirmas.' },
@@ -38,13 +41,6 @@ const PROGRAMAS = [
   { n: '¿Otro programa?', modo: 'La recepción confirma', on: false, d: 'Funciona igual que con Gesden. Antes de empezar te decimos con claridad qué se puede conectar y qué no.' },
 ];
 
-const PASOS = [
-  'El paciente escribe por WhatsApp o por la web. El agente resuelve dudas (horarios, tratamientos, precios que ha fijado la clínica) y recoge la petición: nombre, teléfono, motivo y preferencia de día y hora.',
-  'Si la clínica ha marcado franjas libres, las propone. Si no, le dice que le confirmáis la hora en breve.',
-  'La petición entra en «Citas por confirmar» y la recepción recibe el aviso.',
-  'La recepción la apunta en su programa (Gesden u otro) y pulsa «Confirmada», o «Otra hora» con la propuesta.',
-  'El paciente recibe la confirmación por WhatsApp al momento.',
-];
 
 const GESDEN = [
   { I: MessageCircle, t: 'WhatsApp atendido las 24 horas', d: 'Gesden no contesta a tus pacientes por WhatsApp. La Oficina sí, también de noche y en fin de semana.' },
@@ -89,64 +85,219 @@ const jsonLd = () => ({
   ],
 });
 
-function Telefono() {
-  return (
-    <div className="od-movil" aria-hidden="true">
-      <div className="od-movil__bar"><span className="od-av">S</span><div><b>Clínica dental</b><small>en línea</small></div></div>
-      <div className="od-chat">
-        <p className="od-msg od-msg--in">Hola! Quería pedir cita para una revisión. Me iría bien el jueves por la tarde<time>23:41</time></p>
-        <p className="od-msg od-msg--out">¡Hola! Claro. ¿Me dices tu nombre y apellido? Te confirmamos la hora del jueves por la mañana, en cuanto abra la recepción 😊<time>23:41</time></p>
-        <p className="od-msg od-msg--in">Marta Puig. Gracias!<time>23:42</time></p>
-        <p className="od-msg od-msg--out">Apuntado, Marta. Te escribimos mañana con la hora.<time>23:42</time></p>
-      </div>
-      <div className="od-tarjeta">
-        <span className="od-tarjeta__k"><CalendarClock size={14} /> Citas por confirmar</span>
-        <b>Marta Puig · Revisión</b>
-        <small>Prefiere: jueves por la tarde · WhatsApp</small>
-        <div className="od-tarjeta__b"><span className="od-b od-b--si"><Check size={13} /> Confirmada</span><span className="od-b">Otra hora</span></div>
-      </div>
-    </div>
-  );
-}
 
-function Hero() {
+const ICONOS = { atencion: Headphones, citas: CalendarCheck, ventas: Bot, redes: Share2, google: MapPin, contenido: PenLine };
+const PILLARS = DEPARTAMENTOS.map((d) => ({ Icon: ICONOS[d.id], t: d.nombre, d: d.que }));
+const GESDEN_IL = GESDEN.map(({ I, t, d }) => ({ Icon: I, t, d }));
+
+const ROTA = ['contestan WhatsApp a las 23:40', 'recogen peticiones de cita', 'avisan a la recepción', 'responden tus reseñas', 'cuidan tu ficha de Google', 'siguen tus presupuestos'];
+
+// Agentes de la escena 3D, en clave de clínica.
+const AGENTES_DENTAL = [
+  { id: 'atencion', nombre: 'Atención', color: '#0047ff', tareas: ['Contestando a un paciente a las 23:40', 'Explicando el horario de la clínica', 'Pasando una urgencia a la clínica'], que: 'Contesta por WhatsApp y por la web, de día y de noche: horarios, tratamientos y los precios que ha fijado la clínica. Nunca pregunta síntomas.' },
+  { id: 'citas', nombre: 'Citas', color: '#0f766e', tareas: ['Recogiendo una petición de cita', 'Avisando a la recepción', 'Enviando la confirmación al paciente'], que: 'Recoge nombre, teléfono, motivo y preferencia de hora, la deja en «Citas por confirmar» y manda la confirmación cuando la recepción pulsa el botón.' },
+  { id: 'google', nombre: 'Google', color: '#e0a100', tareas: ['Preparando la respuesta a una reseña', 'Publicando en la ficha de Google', 'Revisando horarios de la ficha'], que: 'Mantiene la ficha de Google al día y prepara las respuestas a las reseñas con el tono de la clínica.' },
+  { id: 'ventas', nombre: 'Presupuestos', color: '#7a5cc6', tareas: ['Siguiendo un presupuesto de ortodoncia', 'Preparando el mensaje para tu OK', 'Anotando quién quiere llamada'], que: 'Hace el seguimiento de quien pidió presupuesto y no volvió a escribir, con el mensaje que tú apruebas.' },
+  { id: 'redes', nombre: 'Redes', color: '#ec6746', tareas: ['Preparando el post de la semana', 'Dejando el carrusel para revisar', 'Programando la publicación'], que: 'Prepara las publicaciones de la clínica y te las deja listas para aprobar.' },
+];
+
+const PANEL_DENTAL = {
+  barra: 'Panel de la clínica',
+  titulo: ['Lo que entra cada día,', 'en una sola pantalla.'],
+  kpis: [['Peticiones de cita esta semana', 38, '', 'por WhatsApp y web', '#3d7bff'], ['Confirmadas por recepción', 34, '', '89 %', '#3ee0a1'], ['Fuera de horario', 14, '', 'antes, sin respuesta', '#ff7a68'], ['Tiempo medio en confirmar', 42, ' min', 'en horario', '#e5fc63']],
+  area: ['Peticiones de la semana', 'al día'],
+  semana: [4, 6, 5, 7, 8, 3, 5],
+  donut: ['Motivo de la cita', 5, 'motivos'],
+  reparto: [['Revisión', 34, '#3d7bff'], ['Primera visita', 26, '#3ee0a1'], ['Limpieza', 18, '#ff7a68'], ['Cambio de hora', 14, '#b48cff'], ['Otros', 8, '#ffc65c']],
+  ahora: ['Agentes ahora', '3 de 5 trabajando'],
+  estado: [['Atención', 'Trabajando', 78, '#3d7bff'], ['Citas', 'Trabajando', 66, '#3ee0a1'], ['Google', 'En cola', 35, '#ffc65c'], ['Presupuestos', 'Trabajando', 52, '#b48cff']],
+  feed: [
+    ['Citas', 'Petición nueva: revisión, jueves por la tarde', '#0f766e'],
+    ['Atención', 'Ha contestado el horario del sábado', '#0047ff'],
+    ['Citas', 'Recepción ha confirmado la cita de las 10:30', '#0f766e'],
+    ['Google', 'Respuesta a una reseña lista para revisar', '#c98a00'],
+    ['Presupuestos', 'Seguimiento de una ortodoncia enviado', '#8a6bff'],
+    ['Atención', 'Urgencia: le ha pedido que llame a la clínica', '#e2553f'],
+  ],
+  aprobar: ['Marta Puig · Revisión · jueves tarde', 'Otra hora', 'Confirmada'],
+  nota: 'Ilustración del panel con datos de ejemplo. Cada clínica tiene el suyo, con sus pacientes.',
+};
+
+const DIA_DENTAL = [
+  { h: 'A las 23:40', t: 'Un paciente escribe', d: 'El agente contesta, resuelve la duda y recoge la petición de cita sin preguntar síntomas.', Il: IlClientes },
+  { h: 'A las 9:00', t: 'La recepción confirma', d: 'Abre «Citas por confirmar», la apunta en su programa y pulsa «Confirmada». El paciente recibe el WhatsApp.', Il: IlVentas },
+  { h: 'A mediodía', t: 'Reseñas respondidas', d: 'Las respuestas a las reseñas de Google quedan listas con el tono de la clínica. Las delicadas, para ti.', Il: IlGoogle },
+  { h: 'Por la tarde', t: 'Presupuestos que no se enfrían', d: 'Quien pidió presupuesto de un implante y no volvió recibe un seguimiento que tú has aprobado.', Il: IlContenido },
+  { h: 'Al cerrar', t: 'Todo en el panel', d: 'Ves las peticiones del día, las confirmadas y lo que queda pendiente para mañana.', Il: IlClientes },
+];
+
+const VENTAJAS = ['Contesta también de noche y en fin de semana', 'Sin cambiar de número ni de programa de citas', 'Nunca pregunta síntomas ni hace triaje', 'La recepción confirma cada cita con un clic', 'Sin puesta en marcha ni permanencia', 'Datos de pacientes por escrito, en la UE'];
+const DESVENTAJAS = ['Con Gesden, la recepción confirma cada cita a mano', 'No atiende llamadas de teléfono', 'Cada departamento tiene un cupo al mes', 'Al principio conviene revisar lo que contesta', 'Necesitas WhatsApp Business, no el normal'];
+const TABLA = {
+  cols: ['Oficina de IA', 'Más horas de recepción', 'Seguir como ahora'],
+  filas: [
+    ['Coste', `${PRECIO_PACK} €/mes el paquete`, 'Sueldo + Seguridad Social', 'Pacientes que no vuelven'],
+    ['WhatsApp fuera de horario', true, 'Solo en su jornada', false],
+    ['Reseñas de Google respondidas', true, 'Si hay tiempo', 'Cuando puedes'],
+    ['Seguimiento de presupuestos', true, 'Depende', false],
+    ['Todo visible en un panel', true, false, false],
+    ['Trato humano en lo clínico', 'Lo hace tu equipo', true, true],
+  ],
+};
+
+const CONFIRMA = [
+  { t: 'El paciente escribe', d: 'Por WhatsApp o por la web. El agente resuelve dudas y recoge nombre, teléfono, motivo y cuándo le va bien.' },
+  { t: 'Aviso a la recepción', d: 'La petición entra en «Citas por confirmar» y la recepción recibe el aviso por correo.' },
+  { t: 'Un clic en el panel', d: 'La recepción la apunta en Gesden (u otro programa) y pulsa «Confirmada», u «Otra hora» con su propuesta.' },
+  { t: 'El paciente, confirmado', d: 'Recibe la confirmación por WhatsApp al momento. Tú ves cuánto tardáis de media en confirmar.' },
+];
+
+const ALTA = [
+  { t: 'Elige el paquete', d: `Atención + Citas + Google por ${PRECIO_PACK} €/mes, o los departamentos que quieras. ${DIAS_PRUEBA} días gratis.` },
+  { t: 'Cuéntale cómo es tu clínica', d: 'Horarios, tratamientos, precios que quieres dar y el correo de la recepción para los avisos.' },
+  { t: 'Conecta tu WhatsApp Business', d: 'Con tu número de siempre. Si usas Google Calendar, lo conectas también.' },
+  { t: 'La recepción confirma', d: 'Las peticiones llegan a «Citas por confirmar» y el paciente recibe la confirmación al momento.' },
+];
+
+function HeroDental() {
+  const [listo, setListo] = useState(false);
+  const [i, setI] = useState(0);
+  const marcarListo = useCallback(() => setListo(true), []);
+  const hRef = useRef(null);
+  useSalidaHero(hRef);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % ROTA.length), 2600);
+    return () => clearInterval(id);
+  }, []);
   return (
-    <header className="od-hero">
-      <div className="ag-wrap od-hero__grid">
-        <div className="od-hero__txt">
-          <p className="od-k"><Stethoscope size={15} /> Oficina de IA · para clínicas dentales</p>
-          <h1 className="od-h1">Tu clínica contesta por WhatsApp <span>también cuando la recepción está cerrada.</span></h1>
-          <p className="od-lead">Atiende a los pacientes que escriben, recoge sus peticiones de cita para que la recepción las confirme con un clic y cuida tu ficha de Google. Con tu número de siempre y tu programa de citas de siempre.</p>
-          <div className="od-acc">
-            <a href="#demo" className="ag-btn ag-btn--primary">Ver una demo de 20 minutos <ArrowRight size={18} /></a>
-            <a href="#precios" className="ag-btn od-btn-sec">Empezar {DIAS_PRUEBA} días gratis</a>
-          </div>
-          <p className="od-nota"><Check size={15} /> No se cobra nada hasta el día {DIAS_PRUEBA + 1} · Sin permanencia · También con Gesden</p>
+    <header ref={hRef} className={`oh od-oh ${listo ? 'oh--listo' : ''}`}>
+      <Suspense fallback={null}><ClinicaHero3D onListo={marcarListo} /></Suspense>
+      <div className="oh-velo" aria-hidden="true" />
+      <div className="ag-wrap oh-wrap">
+        <p className="oh-live"><i aria-hidden="true" /> Oficina de IA · para clínicas dentales</p>
+        <h1 className="oh-h1">
+          <span className="oh-l"><span>Tu clínica</span></span>
+          <span className="oh-l"><span>contesta también</span></span>
+          <span className="oh-l"><span><em>de noche</em></span></span>
+        </h1>
+        <p className="oh-rota" aria-live="off">
+          <span className="oh-rota__fijo">Agentes que</span>{' '}
+          <span className="oh-rota__caja">
+            {ROTA.map((t, n) => <span key={t} className={`oh-rota__w ${n === i ? 'is-on' : ''}`} aria-hidden={n !== i}>{t}</span>)}
+          </span>
+        </p>
+        <p className="oh-lead">Atiende a los pacientes que escriben por WhatsApp, deja sus peticiones de cita listas para que la recepción las confirme con un clic y cuida tu ficha de Google. Con tu número y tu programa de citas de siempre, también Gesden.</p>
+        <div className="ag-actions oh-actions">
+          <a href="#demo" className="ag-btn ag-btn--primary">Ver una demo de 20 minutos</a>
+          <a href="#precios" className="ag-btn oh-btn-ghost">Empezar {DIAS_PRUEBA} días gratis</a>
         </div>
-        <Telefono />
+        <ul className="oh-trust">
+          <li><Check size={16} /> No se cobra hasta el día {DIAS_PRUEBA + 1}</li>
+          <li><Check size={16} /> Sin permanencia</li>
+          <li><Check size={16} /> Nunca pregunta síntomas</li>
+        </ul>
       </div>
+      <p className="oh-pie">Escena ilustrativa de una oficina de IA para una clínica · actividad de ejemplo</p>
+      <a href="#caso" className="oh-baja" aria-label="Seguir bajando"><ChevronDown size={22} /></a>
     </header>
   );
 }
 
 function CasoVela() {
+  const c = VELA_IA;
   return (
-    <section className="od-caso" id="caso">
+    <section className="ce od-ce" id="caso">
       <div className="ag-wrap">
-        <div className="od-caso__grid">
-          <div>
-            <p className="od-sk">Caso real · {VELA.city}</p>
-            <h2 className="od-h2">{VELA.name}</h2>
-            <p className="od-p">Trabajamos con la clínica su web, su presencia en Google y un asistente que atiende por la web y por WhatsApp. Estas son las cifras que nos ha facilitado la propia clínica.</p>
-            <ul className="od-cifras">{VELA.stats.map((s) => <li key={s.l}><b>{s.v}</b><span>{s.l}</span></li>)}</ul>
-            <a className="od-link" href="https://agutidesigns.io/casos/vela-segala" target="_blank" rel="noopener noreferrer">Ver el caso completo <ArrowRight size={16} /></a>
+        <div className="ce-head">
+          <p className="pv-k">Caso real · clínicas dentales</p>
+          <h2 className="pv-h">No es una promesa.<br /><span>Ya funciona en una clínica dental.</span></h2>
+        </div>
+        <a href="https://agutidesigns.io/casos/vela-segala" target="_blank" rel="noopener noreferrer" className={`ce-card ce-card--${c.slug} od-ce__card`}>
+          <div className="od-ce__izq">
+            <div className="ce-logo"><img src={c.logo} alt={c.nombre} width="400" height="150" /></div>
+            <p className="ce-sector">{c.sector}</p>
+            <h3>{c.titular}</h3>
+            <p className="ce-txt">{c.resumen}</p>
+            <span className="ce-ver">Ver el caso y su oficina 3D <ArrowRight size={18} /></span>
           </div>
-          <figure className="od-caso__img"><img src={VELA.img} alt={`Web de ${VELA.name}`} width="1200" height="760" loading="lazy" /></figure>
+          <div className="od-ce__der">
+            <div><p className="ce-num"><Cuenta {...c.cifra} /></p><p className="ce-num-l">{c.cifra.l}</p></div>
+            <div><p className="ce-num"><Cuenta {...c.cifra2} /></p><p className="ce-num-l">{c.cifra2.l}</p></div>
+            <ul className="od-ce__stats">{VELA.stats.filter((s) => !/20\.000|80/.test(s.v)).map((s) => <li key={s.l}><b>{s.v}</b> {s.l}</li>)}</ul>
+            <p className="od-ce__nota">Cifras facilitadas por la clínica.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function OficinaInteractiva() {
+  const [sel, setSel] = useState(0);
+  const elegir = useCallback((i) => setSel(i), []);
+  const a = AGENTES_DENTAL[sel];
+  return (
+    <section className="ag-section ag-section--white" id="oficina-3d">
+      <div className="ag-wrap">
+        <div className="ag-head ag-head--split">
+          <h2 className="ag-h2">Entra en la oficina de tu clínica</h2>
+          <p className="ag-lead">Cada agente en su mesa, con su tarea, y todo lo que hacen llega al panel de la recepción. Gírala y toca a cualquier agente.</p>
         </div>
-        <div className="od-tabla" role="table" aria-label="Antes y después en Vela-Segalà">
-          <div className="od-tabla__f od-tabla__cab" role="row"><span role="columnheader" /><span role="columnheader">Antes</span><span role="columnheader">Ahora</span></div>
-          {VELA.rows.map((r) => <div className="od-tabla__f" role="row" key={r.k}><b role="cell">{r.k}</b><span role="cell">{r.a}</span><span role="cell">{r.d}</span></div>)}
+        <div className="o3-grid">
+          <Suspense fallback={<div className="o3-lienzo" />}>
+            <Oficina3D onSelect={elegir} seleccionado={sel} agentes={AGENTES_DENTAL} titulo="Panel de la clínica" />
+          </Suspense>
+          <aside className="o3-ficha" aria-live="polite">
+            <span className="o3-ficha__tag"><i style={{ background: a.color }} /> Agente de {a.nombre.toLowerCase()}</span>
+            <h3 className="ag-h3">{a.nombre}</h3>
+            <p>{a.que}</p>
+            <ul>{a.tareas.map((t) => <li key={t}>{t}</li>)}</ul>
+            <div className="o3-chips" role="group" aria-label="Elige un agente">
+              {AGENTES_DENTAL.map((x, n) => <button key={x.id} type="button" aria-pressed={n === sel} onClick={() => setSel(n)}><i style={{ background: x.color }} />{x.nombre}</button>)}
+            </div>
+          </aside>
         </div>
+        <p className="oi-extra">Escena ilustrativa: en tu clínica elegimos juntos qué agentes tiene la oficina.</p>
+      </div>
+    </section>
+  );
+}
+
+function Programas() {
+  return (
+    <section className="ag-section" id="programas">
+      <div className="ag-wrap">
+        <div className="ag-head ag-head--split">
+          <h2 className="ag-h2">Con tu programa de citas de siempre</h2>
+          <p className="ag-lead">Solo ponemos los que funcionan de verdad hoy. Si el tuyo no está, también puedes usarla: la recepción confirma.</p>
+        </div>
+        <div className="oi-real od-prog2">
+          {PROGRAMAS.map((p) => (
+            <article key={p.n} className={p.on ? 'is-on' : ''}>
+              <span className="od-chip2">{p.on ? <Check size={13} /> : <UserCheck size={13} />} {p.modo}</span>
+              <h3 className="ag-h3" style={{ marginTop: 12 }}>{p.n}</h3>
+              <p>{p.d}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Datos() {
+  return (
+    <section className="ag-section ag-section--white" id="datos">
+      <div className="ag-wrap">
+        <div className="ag-head ag-head--split">
+          <h2 className="ag-h2">Los datos de tus pacientes, por escrito</h2>
+          <p className="ag-lead">Antes de empezar te dejamos por escrito qué datos se recogen, dónde se guardan y quién los ve.</p>
+        </div>
+        <div className="oi-real">
+          {DATOS.map(({ I, t, d }) => <article key={t}><I size={22} /><h3 className="ag-h3" style={{ marginTop: 10 }}>{t}</h3><p>{d}</p></article>)}
+        </div>
+        <div className="od-nunca2"><h3><Ban size={20} /> Lo que la IA no hace nunca</h3><ul>{NUNCA.map((n) => <li key={n}>{n}</li>)}</ul></div>
       </div>
     </section>
   );
@@ -157,90 +308,45 @@ export default function OficinaDental() {
   const raiz = useRef(null);
   useAparecer(raiz);
   return (
-    <div className="ag od" ref={raiz}>
+    <div className="ag oi-page od2" ref={raiz}>
       <Navbar minimal cta={{ label: 'Ver una demo', href: '#demo' }} />
       <main>
-        <Hero />
+        <HeroDental />
         <CasoVela />
+        <FraseScroll texto="Un paciente que escribe a las once de la noche y no recibe respuesta pide cita en otra clínica. Tu oficina de IA le contesta, recoge la petición y por la mañana la recepción la confirma con un clic." destacadas={['once', 'noche', 'contesta', 'clic']} />
 
-        <section className="od-sec" id="dia">
-          <div className="ag-wrap">
-            <h2 className="od-h2">Lo que hace cada día en tu clínica</h2>
-            <p className="od-p">Se encarga de lo repetitivo de la recepción para que tu equipo atienda a quien está en la sala.</p>
-            <div className="od-dia">{DIA.map(({ I, t, d }) => <article key={t}><I size={22} /><h3>{t}</h3><p>{d}</p></article>)}</div>
+        <Cinta filas={[['Contesta por WhatsApp', 'Explica horarios', 'Recoge la petición de cita', 'Propone tus franjas libres', 'Avisa a la recepción', 'Confirma al paciente'], ['Responde reseñas', 'Cuida tu ficha de Google', 'Sigue presupuestos', 'Prepara posts', 'Nunca pregunta síntomas', 'Lo deja todo en el panel']]} />
+        <OficinaInteractiva />
+        <PanelEnVivo cfg={PANEL_DENTAL} />
+
+        <AgentesIlustrados id="agentes" title="Tu oficina de IA, departamento a departamento" lead="Para una clínica, lo que más se usa es Atención, Citas y Google. Puedes añadir el resto cuando quieras." items={PILLARS}>
+          <div className="oi-real">
+            <article><CalendarClock size={22} /><h3 className="ag-h3" style={{ marginTop: 10 }}>Citas por confirmar</h3><p>Las peticiones llegan a una bandeja. La recepción pulsa «Confirmada» u «Otra hora» y el paciente recibe el WhatsApp.</p></article>
+            <article><ShieldCheck size={22} /><h3 className="ag-h3" style={{ marginTop: 10 }}>Sin triaje</h3><p>Nunca pregunta síntomas ni da consejos clínicos. Ante una urgencia, pide que llamen a la clínica o al 112.</p></article>
+            <article><LayoutDashboard size={22} /><h3 className="ag-h3" style={{ marginTop: 10 }}>Métricas de la recepción</h3><p>Peticiones recibidas, confirmadas y cuánto tardáis de media en confirmar.</p></article>
           </div>
-        </section>
+        </AgentesIlustrados>
 
-        <section className="od-sec od-sec--suave" id="programas">
-          <div className="ag-wrap">
-            <h2 className="od-h2">Con tu programa de citas de siempre</h2>
-            <p className="od-p">Solo ponemos los que funcionan de verdad hoy. Si el tuyo no está, también puedes usarla: la recepción confirma.</p>
-            <div className="od-prog">{PROGRAMAS.map((p) => (
-              <article key={p.n} className={p.on ? 'is-on' : ''}><span className="od-chip">{p.on ? <Check size={13} /> : <UserCheck size={13} />} {p.modo}</span><h3>{p.n}</h3><p>{p.d}</p></article>
-            ))}</div>
-            <div className="od-flujo">
-              <h3><CalendarClock size={20} /> Así funciona «la recepción confirma»</h3>
-              <ol>{PASOS.map((p) => <li key={p}>{p}</li>)}</ol>
-              <p className="od-flujo__pie"><Clock3 size={15} /> En el panel ves las peticiones recibidas, las confirmadas y cuánto tardáis de media en confirmar.</p>
-            </div>
-          </div>
-        </section>
+        <Programas />
+        <Process title="Así funciona «la recepción confirma»" items={CONFIRMA} white />
 
-        <section className="od-sec" id="gesden">
-          <div className="ag-wrap">
-            <h2 className="od-h2">¿Usas Gesden? Esto es lo que Gesden no hace</h2>
-            <p className="od-p">Sigues con Gesden para la agenda y la historia clínica. La Oficina se encarga de lo que pasa fuera de él.</p>
-            <div className="od-gesden">{GESDEN.map(({ I, t, d }) => <article key={t}><I size={22} /><h3>{t}</h3><p>{d}</p></article>)}</div>
-            <p className="od-p od-p--peq">Los recordatorios de cita los puede mandar Gesden o la Oficina, el que prefieras. Nunca los dos.</p>
-          </div>
-        </section>
+        <AgentesIlustrados id="gesden" title="¿Usas Gesden? Esto es lo que Gesden no hace" lead="Sigues con Gesden para la agenda y la historia clínica. La Oficina se encarga de lo que pasa fuera de él. Los recordatorios los manda uno u otro, nunca los dos." items={GESDEN_IL} />
 
-        <section className="od-sec od-sec--osc" id="whatsapp">
-          <div className="ag-wrap od-wa">
-            <div>
-              <h2 className="od-h2">Tu WhatsApp de siempre</h2>
-              <p className="od-p">No cambias de número. Conectamos tu WhatsApp Business con la opción oficial de Meta que permite usar la app del móvil y la Oficina a la vez.</p>
-              <ul className="od-lista">
-                <li><Check size={17} /> Los pacientes escriben al número que ya conocen.</li>
-                <li><Check size={17} /> En el móvil de la clínica ves todo lo que contesta el agente.</li>
-                <li><Check size={17} /> Puedes entrar en cualquier conversación cuando quieras.</li>
-                <li><Check size={17} /> Si usas el WhatsApp normal, te ayudamos a pasarte a Business sin perder el número.</li>
-              </ul>
-            </div>
-            <div className="od-wa__ico" aria-hidden="true"><Smartphone size={64} strokeWidth={1.4} /><MessageCircle size={34} /></div>
-          </div>
-        </section>
-
-        <section className="od-sec" id="datos">
-          <div className="ag-wrap">
-            <h2 className="od-h2">Los datos de tus pacientes, por escrito</h2>
-            <p className="od-p">Antes de empezar te dejamos por escrito qué datos se recogen, dónde se guardan y quién los ve.</p>
-            <div className="od-datos">{DATOS.map(({ I, t, d }) => <article key={t}><I size={22} /><h3>{t}</h3><p>{d}</p></article>)}</div>
-            <div className="od-nunca"><h3><Ban size={20} /> Lo que la IA no hace nunca</h3><ul>{NUNCA.map((n) => <li key={n}>{n}</li>)}</ul></div>
-          </div>
-        </section>
-
+        <DiaEnLaOficina items={DIA_DENTAL} titulo={['Así trabaja tu oficina', 'mientras atiendes en el sillón.']} />
+        <Datos />
         <RompeElNo items={OBJECIONES} />
-
-        <section className="od-sec od-sec--suave" id="paquete">
-          <div className="ag-wrap od-pack">
-            <div>
-              <p className="od-sk">Paquete recomendado para clínicas</p>
-              <h2 className="od-h2">Atención + Citas + Google</h2>
-              <p className="od-p">Lo que más usan las clínicas: contestar por WhatsApp, recoger las peticiones de cita y cuidar la ficha y las reseñas de Google.</p>
-              <ul className="od-lista">{DEPARTAMENTOS.filter((d) => PACK.includes(d.id)).map((d) => <li key={d.id}><Check size={17} /> <span><b>{d.nombre}.</b> {d.que}</span></li>)}</ul>
-            </div>
-            <div className="od-pack__precio"><b>{PRECIO_PACK} €</b><span>/mes + IVA</span><small>IA incluida · sin permanencia · {DIAS_PRUEBA} días gratis</small><a href="#precios" className="ag-btn ag-btn--primary">Elegir este paquete</a></div>
-          </div>
-        </section>
+        <Balanza ventajas={VENTAJAS} desventajas={DESVENTAJAS} tabla={TABLA} />
 
         <Configurador inicial={PACK} recomendado={{ deptos: PACK, titulo: `Atención + Citas + Google · ${PRECIO_PACK} €/mes`, texto: 'WhatsApp 24 h, peticiones de cita para la recepción y tu ficha de Google al día.' }} />
 
+        <Process title="Tu clínica, funcionando esta semana" items={ALTA} white />
         <Faq items={FAQ} title="Preguntas de las clínicas" />
+        <Cierre texto={`Empieza con el paquete para clínicas por ${PRECIO_PACK} € al mes, o con un solo departamento por ${PRECIO_SUELTO} €. Sin permanencia: si no te compensa, te das de baja desde tu panel.`} boton="Ver una demo de 20 minutos" href="#demo" />
         <div id="demo" />
         <LeadSection fuente="landing-dental" sector="clinica-dental" title="Ver una demo de 20 minutos" lead="Te enseñamos el panel con la bandeja de citas por confirmar y cómo contestaría a tus pacientes. Gratis y sin compromiso." />
         <p className="od-panel-link"><a href={urlPanel('', '?demo=1')}>O entra ya en el panel de ejemplo <ArrowRight size={15} /></a></p>
       </main>
+      <BotonFlotante prefijo="Para clínicas dentales · " texto={`${PRECIO_PACK} €/mes el paquete`} boton="Ver una demo" href="#demo" hasta="demo" />
       <Footer />
       <CookieBanner />
     </div>

@@ -113,3 +113,35 @@
 @media (max-width: 520px) {
   .od-cifras { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Landing dental con el diseño de la Oficina de IA (od2) ---------- */
+.od2 .od-oh .oh-h1 { max-width: 13ch; }
+.od2 .od-oh .oh-live i { background: #5eead4; box-shadow: 0 0 12px #5eead4; }
+.od-ce__card { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 1080px; }
+.od-ce__izq { min-width: 0; }
+.od-ce__der { display: grid; gap: 22px; padding-left: 36px; border-left: 1px solid rgba(255,255,255,.14); min-width: 0; }
+.od-ce__der .ce-num { margin: 0; }
+.od-ce__stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: inherit; opacity: .85; font-size: .95rem; }
+.od-ce__stats b { font-weight: 700; }
+.od-ce__nota { margin: 0; font-size: .8rem; opacity: .6; }
+@media (max-width: 820px) {
+  .od-ce__card { grid-template-columns: 1fr; gap: 26px; }
+  .od-ce__der { padding-left: 0; border-left: 0; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); }
+}
+.od-prog2 article.is-on { border-color: #0f766e; box-shadow: 0 0 0 1px #0f766e inset; }
+.od-chip2 { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--ag-paper, #f4f5f8); color: var(--ag-ink-2, #3a3f52); }
+.od-prog2 article.is-on .od-chip2 { background: rgba(15,118,110,.1); color: #0f766e; }
+.od-nunca2 { margin-top: 28px; padding: 24px 26px; border-radius: var(--ag-r-lg, 18px); background: #0b1433; color: #fff; }
+.od-nunca2 h3 { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+.od-nunca2 h3 svg { color: #ff8f7e; }
+.od-nunca2 ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.od-nunca2 li { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-size: .92rem; }
+.od2 .od-panel-link { text-align: center; margin: 0 0 56px; }
+.od2 .od-panel-link a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ag-blue, #0047ff); }
+.od-ce__der { border-left-color: var(--ag-line, #e5e7ee); }
+.od-ce__der .ce-num { font-size: clamp(2.4rem, 4.6vw, 4.2rem); line-height: 1; }
+@media (max-width: 820px) { .od-ce__der { border-top-color: var(--ag-line, #e5e7ee); } }
+#gesden .ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) { #gesden .ai-grid { grid-template-columns: 1fr; } }
+.od2 .od-oh .oh-velo { background: linear-gradient(90deg, rgba(5,10,31,.95) 0%, rgba(5,10,31,.84) 38%, rgba(5,10,31,.25) 66%, rgba(5,10,31,.05) 100%), linear-gradient(0deg, rgba(5,10,31,.8) 0%, rgba(5,10,31,0) 26%), linear-gradient(180deg, rgba(5,10,31,.6) 0%, rgba(5,10,31,0) 18%); }
+@media (max-width: 760px) { .od2 .od-oh .oh-velo { background: linear-gradient(0deg, rgba(5,10,31,.97) 0%, rgba(5,10,31,.9) 50%, rgba(5,10,31,.2) 76%, rgba(5,10,31,.4) 100%); } }

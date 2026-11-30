@@ -145,25 +145,25 @@ export function Balanza({ ventajas, desventajas, tabla }) {
 }
 
 /* Cierre oscuro: «¿Sigue siendo un no?» */
-export function Cierre() {
+export function Cierre({ texto = `Empieza con un solo departamento por ${PRECIO_SUELTO} € al mes, sin permanencia. Si no te compensa, te das de baja desde tu panel.`, boton = 'Monta tu oficina', href = '#precios' } = {}) {
   return (
     <section className="cierre">
       <div className="ag-wrap cierre__in">
         <p className="cierre__k">Última duda</p>
         <h2 className="cierre__h">¿Sigue siendo<br /><span>un no?</span></h2>
-        <p className="cierre__p">Empieza con un solo departamento por {PRECIO_SUELTO} € al mes, sin permanencia. Si no te compensa, te das de baja desde tu panel.</p>
-        <a href="#precios" className="ag-btn ag-btn--primary cierre__btn">Monta tu oficina <ArrowRight size={18} /></a>
+        <p className="cierre__p">{texto}</p>
+        <a href={href} className="ag-btn ag-btn--primary cierre__btn">{boton} <ArrowRight size={18} /></a>
       </div>
     </section>
   );
 }
 
 /* Botón flotante que aparece al dejar atrás la cabecera. */
-export function BotonFlotante() {
+export function BotonFlotante({ texto = `desde ${PRECIO_SUELTO} €/mes`, prefijo = 'Oficina de IA · ', boton = 'Monta tu oficina', href = '#precios', hasta = 'precios' } = {}) {
   const [ver, setVer] = useState(false);
   useEffect(() => {
     const on = () => {
-      const lead = document.getElementById('precios');
+      const lead = document.getElementById(hasta);
       const enLead = lead && lead.getBoundingClientRect().top < window.innerHeight * 0.9;
       setVer(window.scrollY > window.innerHeight * 0.9 && !enLead);
     };
@@ -172,8 +172,8 @@ export function BotonFlotante() {
   }, []);
   return (
     <div className={`flota ${ver ? 'is-on' : ''}`} aria-hidden={!ver}>
-      <span className="flota__t"><span className="flota__x">Oficina de IA · </span>desde {PRECIO_SUELTO} €/mes</span>
-      <a href="#precios" className="ag-btn ag-btn--primary ag-btn--sm" tabIndex={ver ? 0 : -1}>Monta tu oficina</a>
+      <span className="flota__t"><span className="flota__x">{prefijo}</span>{texto}</span>
+      <a href={href} className="ag-btn ag-btn--primary ag-btn--sm" tabIndex={ver ? 0 : -1}>{boton}</a>
     </div>
   );
 }
