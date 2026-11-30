@@ -158,20 +158,45 @@ export function Cierre({ texto = `Empieza con un solo departamento por ${PRECIO_
   );
 }
 
+/* ¿Lo que hay detrás de la barra flotante es oscuro? Mira el primer fondo pintado bajo su centro. */
+function fondoOscuro(el) {
+  if (!el || typeof document.elementsFromPoint !== 'function') return false;
+  const r = el.getBoundingClientRect();
+  const pila = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).filter((n) => !el.contains(n) && !n.closest('.cookie-banner, [role="dialog"]') && getComputedStyle(n).position !== 'fixed');
+  for (const n of pila) {
+    let x = n;
+    while (x && x !== document.documentElement) {
+      const cs = getComputedStyle(x);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none' && /gradient/.test(cs.backgroundImage)) {
+        const m = cs.backgroundImage.match(/rgba?\([^)]+\)/g) || [];
+        if (m.length) { const lum = m.map(luz).reduce((a, b) => a + b, 0) / m.length; return lum < 0.45; }
+      }
+      const bg = cs.backgroundColor;
+      if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { const a = bg.match(/[\d.]+/g); if (!a || a.length < 4 || +a[3] > 0.5) return luz(bg) < 0.45; }
+      x = x.parentElement;
+    }
+  }
+  return false;
+}
+function luz(c) { const [r, g, b] = (c.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+
 /* Botón flotante que aparece al dejar atrás la cabecera. */
-export function BotonFlotante({ texto = `desde ${PRECIO_SUELTO} €/mes`, prefijo = 'Oficina de IA · ', boton = 'Monta tu oficina', href = '#precios', hasta = 'precios' } = {}) {
+export function BotonFlotante({ texto = `desde ${PRECIO_SUELTO} €/mes`, prefijo = 'Oficina de IA · ', boton = 'Monta tu oficina', href = '#precios', hasta = 'precios', adaptar = false } = {}) {
   const [ver, setVer] = useState(false);
+  const [claro, setClaro] = useState(false);
+  const caja = useRef(null);
   useEffect(() => {
     const on = () => {
       const lead = document.getElementById(hasta);
       const enLead = lead && lead.getBoundingClientRect().top < window.innerHeight * 0.9;
       setVer(window.scrollY > window.innerHeight * 0.9 && !enLead);
+      if (adaptar) setClaro(fondoOscuro(caja.current));
     };
     on(); window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
   return (
-    <div className={`flota ${ver ? 'is-on' : ''}`} aria-hidden={!ver}>
+    <div ref={caja} className={`flota ${ver ? 'is-on' : ''} ${claro ? 'flota--claro' : ''}`} aria-hidden={!ver}>
       <span className="flota__t"><span className="flota__x">{prefijo}</span>{texto}</span>
       <a href={href} className="ag-btn ag-btn--primary ag-btn--sm" tabIndex={ver ? 0 : -1}>{boton}</a>
     </div>

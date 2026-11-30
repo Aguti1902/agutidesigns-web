@@ -115,3 +115,6 @@
   .flota .ag-btn { width: auto; padding-inline: 16px; }
 }
 @media (max-width: 760px) { .flota__x { display: none; } .flota__t { overflow: visible; white-space: nowrap; font-size: .85rem; } }
+/* Sobre secciones oscuras la barra se vuelve blanca; el botón no cambia. */
+.flota { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, background-color .3s, color .3s, box-shadow .3s; }
+.flota.flota--claro { background: #fff; color: #0b1433; box-shadow: 0 18px 40px -16px rgba(0,0,0,.55); }

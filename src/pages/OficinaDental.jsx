@@ -348,7 +348,7 @@ export default function OficinaDental() {
         <LeadSection fuente="landing-dental" sector="clinica-dental" title="Ver una demo de 20 minutos" lead="Te enseñamos el panel con la bandeja de citas por confirmar y cómo contestaría a tus pacientes. Gratis y sin compromiso." />
         <p className="od-panel-link"><a href={urlPanel('', '?demo=1')}>O entra ya en el panel de ejemplo <ArrowRight size={15} /></a></p>
       </main>
-      <BotonFlotante prefijo="Para clínicas dentales · " texto={`${PRECIO_PACK} €/mes el paquete`} boton="Ver una demo" href="#demo" hasta="demo" />
+      <BotonFlotante prefijo="Para clínicas dentales · " texto={`${PRECIO_PACK} €/mes el paquete`} boton="Ver una demo" href="#demo" hasta="demo" adaptar />
       <Footer />
       <CookieBanner />
     </div>
