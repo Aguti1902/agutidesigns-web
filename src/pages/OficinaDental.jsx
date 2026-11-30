@@ -23,6 +23,7 @@ import './OficinaIA.css';
 import './OficinaDental.css';
 
 const Oficina3D = lazy(() => import('../components/oficina/Oficina3D'));
+import TodoLoQueHace from '../components/oficina/TodoLoQueHace';
 const ClinicaHero3D = lazy(() => import('../components/oficina/ClinicaHero3D'));
 
 const PACK = ['atencion', 'citas', 'google'];
@@ -327,7 +328,8 @@ export default function OficinaDental() {
           </div>
         </AgentesIlustrados>
 
-        <Programas />
+        <TodoLoQueHace />
+
         <Process title="Así funciona «la recepción confirma»" items={CONFIRMA} white />
 
         <AgentesIlustrados id="gesden" title="¿Usas Gesden? Esto es lo que Gesden no hace" lead="Sigues con Gesden para la agenda y la historia clínica. La Oficina se encarga de lo que pasa fuera de él. Los recordatorios los manda uno u otro, nunca los dos." items={GESDEN_IL} />
