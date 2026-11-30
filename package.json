@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/postbuild-seo.mjs",
+    "build": "vite build && node scripts/postbuild-dental.mjs",
     "build:nopost": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
