@@ -1,7 +1,7 @@
 // Núcleo de los agentes: llama a la IA con el contexto del negocio, controla el cupo antes de cada llamada y
 // registra consumo, actividad y estado en directo. Usa Claude si hay ANTHROPIC_API_KEY; si no, OpenAI.
 import { enviarACrm } from './_crm.js';
-import { sb, rpc, uno, actividad, estadoAgente, consumo, DEPTO } from './_oficina.js';
+import { sb, rpc, uno, actividad, estadoAgente, consumo, DEPTO, avisarRecepcion } from './_oficina.js';
 import { instruccionesDe } from '../src/data/oficinaAjustes.js';
 
 // USD por millón de tokens: entrada, salida, escritura y lectura de caché (precios de la tarifa pública).
@@ -134,18 +134,24 @@ export async function responderCliente({ negocio, conversacion, canal }) {
   // «Cómo trabaja» de Atención y, si están contratados, de Citas y Ventas (que también hablan por este canal).
   const otros = await sb(`of_departamentos?negocio_id=eq.${negocio.id}&activo=eq.true&depto=in.(citas,ventas)&select=depto,ajustes`).catch(() => []);
   const comoTrabaja = [instruccionesDe('atencion', estado.ajustes), ...otros.map((d) => instruccionesDe(d.depto, d.ajustes))].filter(Boolean).join('\n');
-  const sistema = `Eres el departamento de Atención al cliente de un negocio local y contestas por ${nombreCanal} en nombre del negocio.
+  // Versión dental: modo «la recepción confirma». Franjas libres orientativas que marca la clínica en el panel (ajustes de Citas).
+  const citasDep = otros.find((d) => d.depto === 'citas'); const franjas = String(citasDep?.ajustes?.franjas || '').trim().slice(0, 600);
+  const sistema = `Eres la recepción virtual de una clínica dental y contestas por ${nombreCanal} en nombre de la clínica.
 ${await fichaNegocio(negocio)}
 
 REGLAS:
-- Responde breve y natural, como lo haría alguien del negocio.
+- Responde breve, amable y natural, como lo haría alguien de recepción.
 ${comoTrabaja}
 - Usa SOLO la información de arriba. Si no sabes algo (un precio, una disponibilidad, un dato), no lo inventes: di que lo consultas y que le contestarán enseguida, y marca pasar_a_humano.
-- No confirmes citas ni horas concretas: recoge el día y la hora que prefiere y di que se lo confirmáis enseguida (marca pasar_a_humano con motivo "cita").
+- NUNCA preguntes por síntomas, dolor ni por su salud, NUNCA hagas triaje, NUNCA diagnostiques ni des consejos clínicos o sobre medicamentos. Si el paciente cuenta algo clínico, no lo comentes: di que lo verá el dentista en la consulta.
+- Si describe una urgencia (dolor muy fuerte, sangrado que no para, golpe o inflamación importante), dile con calma que llame ahora mismo a la clínica${negocio.telefono ? ` (${negocio.telefono})` : ''} o, si es grave, al 112, y marca pasar_a_humano con motivo "persona".
+- Para pedir cita, recoge solo datos administrativos: nombre y apellido, teléfono (si escribe por WhatsApp ya lo tienes, no lo pidas), motivo (primera visita, revisión, limpieza, cambio de cita, cancelación u otro tratamiento que diga) y qué día y franja le van bien.
+- ${franjas ? `Puedes proponer SOLO estas franjas libres orientativas, diciendo que la recepción le confirmará la hora:\n${franjas}` : 'No propongas horas concretas: di que la recepción le confirma la hora en breve.'}
+- No confirmes nunca una cita tú: la confirma la recepción. Di que le escribiréis con la confirmación (marca pasar_a_humano con motivo "cita").
 - Si pide hablar con una persona, se queja, pide un descuento o es un tema delicado, sé amable y marca pasar_a_humano.
 - No digas que eres una IA salvo que te lo pregunten; si te lo preguntan, di la verdad: eres el asistente virtual del negocio.
 Devuelve SOLO un JSON: {"respuesta": "...", "pasar_a_humano": true|false, "motivo": "cita|presupuesto|queja|persona|duda|otro|", "tema": "precios|horarios|servicios|ubicación|citas|presupuesto|otros", "nombre_cliente": "nombre si lo ha dicho o vacío",
- "cita": {"servicio": "qué quiere o vacío", "cuando": "día y hora que pide, en sus palabras", "fecha_iso": "YYYY-MM-DDTHH:MM si se puede saber con seguridad, si no vacío"} o null si no pide cita,
+ "cita": {"servicio": "tratamiento o motivo en pocas palabras o vacío", "motivo": "primera_visita|revision|limpieza|cambio|cancelacion|otro", "cuando": "día y franja que prefiere, en sus palabras", "fecha_iso": "YYYY-MM-DDTHH:MM si se puede saber con seguridad, si no vacío"} o null si no pide cita,
  "interes": "si pide presupuesto o muestra interés de compra: qué le interesa en pocas palabras; si no, vacío"}`;
   const t0 = Date.now();
   let ia;
@@ -168,11 +174,16 @@ Devuelve SOLO un JSON: {"respuesta": "...", "pasar_a_humano": true|false, "motiv
   if (primera) await actividad(negocio.id, depto, `Ha contestado a ${quien2} por ${nombreCanal}${o.tema && o.tema !== 'otros' ? ` (${o.tema})` : ''}`, 'hecho', { canal, ms, tema: o.tema || 'otros', conversacion: conversacion.id });
   // Citas y clientes potenciales: quedan registrados para la Agenda y el embudo de Ventas.
   if (o.cita && (o.cita.cuando || o.cita.servicio)) {
-    const yaCita = await uno(`of_citas?conversacion_id=eq.${conversacion.id}&estado=eq.pendiente&select=id`);
+    const yaCita = await uno(`of_citas?conversacion_id=eq.${conversacion.id}&estado=in.(pendiente,propuesta)&select=id`);
     const fecha = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(o.cita.fecha_iso || '') ? fechaMadrid(o.cita.fecha_iso.slice(0, 16)) : null;
-    const fila = { nombre: nombre || null, contacto: conversacion.contacto, canal, servicio: String(o.cita.servicio || '').slice(0, 160) || null, cuando_texto: String(o.cita.cuando || '').slice(0, 160) || null, fecha, actualizado: new Date().toISOString() };
-    if (yaCita) await sb(`of_citas?id=eq.${yaCita.id}`, { metodo: 'PATCH', cuerpo: fila });
-    else { await sb('of_citas', { metodo: 'POST', cuerpo: [{ ...fila, negocio_id: negocio.id, conversacion_id: conversacion.id }] }); await enviarACrm(negocio.id, 'cita', { ...fila, estado: 'pendiente' }); }
+    const MOTIVOS = { primera_visita: 'Primera visita', revision: 'Revisión', limpieza: 'Limpieza', cambio: 'Cambio de cita', cancelacion: 'Cancelación', otro: 'Otro' };
+    const fila = { nombre: nombre || null, contacto: conversacion.contacto, canal, servicio: String(o.cita.servicio || '').slice(0, 160) || null, motivo: MOTIVOS[o.cita.motivo] || null, cuando_texto: String(o.cita.cuando || '').slice(0, 160) || null, fecha, actualizado: new Date().toISOString() };
+    if (yaCita) await sb(`of_citas?id=eq.${yaCita.id}`, { metodo: 'PATCH', cuerpo: { ...fila, estado: 'pendiente' } }); // si responde a «otra hora», vuelve a la bandeja
+    else {
+      await sb('of_citas', { metodo: 'POST', cuerpo: [{ ...fila, negocio_id: negocio.id, conversacion_id: conversacion.id }] }); await enviarACrm(negocio.id, 'cita', { ...fila, estado: 'pendiente' });
+      // Aviso a la recepción: queda en «Citas por confirmar» del panel y le llega por correo.
+      await avisarRecepcion(negocio, `Nueva petición de cita: ${fila.nombre || 'un paciente'}${fila.motivo ? ` · ${fila.motivo}` : ''}${fila.cuando_texto ? ` · prefiere ${fila.cuando_texto}` : ''}`).catch(() => {});
+    }
   }
   if (o.interes || o.tema === 'presupuesto' || o.motivo === 'presupuesto') {
     const yaLead = await uno(`of_leads?conversacion_id=eq.${conversacion.id}&select=id`).catch(() => null);

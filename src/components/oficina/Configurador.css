@@ -54,3 +54,11 @@
 .cf-extra { margin: 0; display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 12px; background: #eef3ff; color: var(--ag-ink); font-size: .88rem; line-height: 1.45; }
 .cf-extra svg { flex: none; color: #0047ff; margin-top: 2px; }
 .cf-extra--suave { background: var(--ag-paper); color: var(--ag-ink-2); }
+
+/* Paquete recomendado (versión dental) */
+.cf-reco{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;margin:0 0 22px;padding:18px 20px;border-radius:16px;background:#eef6f4;border:1px solid #bfe3da}
+.cf-reco__k{grid-column:1/-1;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#0f766e}
+.cf-reco b{font-size:19px;color:#0b1b2b}
+.cf-reco p{grid-column:1;margin:0;color:#3b4a5a;font-size:14.5px}
+.cf-reco .ag-btn{grid-column:2;grid-row:2/4}
+@media (max-width:640px){.cf-reco{grid-template-columns:1fr}.cf-reco .ag-btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}

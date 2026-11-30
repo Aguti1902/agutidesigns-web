@@ -10,9 +10,12 @@ export const AJUSTES = {
     { k: 'emojis', tipo: 'sw', l: 'Usar emojis', def: true },
   ],
   citas: [
-    { k: 'servicios', tipo: 'area', l: 'Servicios y cuánto duran', ph: 'Corte · 30 min\nTinte · 1 h 30 min\nMechas · 2 h', ayuda: 'Una línea por servicio. Así sabe cuánto hueco pedir.' },
+    { k: 'servicios', tipo: 'area', l: 'Tratamientos y cuánto duran', ph: 'Primera visita · 30 min\nRevisión · 20 min\nLimpieza · 45 min', ayuda: 'Una línea por tratamiento. Así sabe qué motivos ofrecer.' },
+    { k: 'programa', tipo: 'sel', l: 'Programa de citas de la clínica', ops: [['gesden', 'Gesden (la recepción confirma)'], ['google_calendar', 'Google Calendar'], ['panel', 'La agenda del panel'], ['otro', 'Otro (la recepción confirma)']], def: 'gesden', ayuda: 'Con Gesden u otro programa, la Oficina recoge la petición y la recepción la confirma en «Citas por confirmar».' },
+    { k: 'franjas', tipo: 'area', l: 'Franjas libres orientativas', ph: 'Lunes y miércoles de 16:00 a 19:00\nViernes de 9:00 a 13:00', ayuda: 'Opcional. El agente solo propone estas franjas y avisa de que la recepción confirma la hora. Si lo dejas vacío, dice «te confirmamos la hora en breve».' },
+    { k: 'recepcion_email', tipo: 'texto', l: 'Correo de recepción para los avisos', ph: 'recepcion@tuclinica.es', ayuda: 'Cada petición nueva le llega a este correo, además de al panel.' },
     { k: 'antelacion', tipo: 'sel', l: 'Antelación mínima para pedir cita', ops: [['0', 'Sin mínimo'], ['2', '2 horas'], ['12', '12 horas'], ['24', '1 día'], ['48', '2 días']], def: '2' },
-    { k: 'recordatorio', tipo: 'sw', l: 'Recordatorio el día antes', ayuda: 'Manda un WhatsApp al cliente el día antes de su cita confirmada.', def: true },
+    { k: 'recordatorio', tipo: 'sel', l: 'Quién manda el recordatorio del día antes', ops: [['oficina', 'La Oficina de IA, por WhatsApp'], ['programa', 'Mi programa de citas (Gesden u otro)'], ['ninguno', 'No mandar recordatorio']], def: 'oficina', ayuda: 'Nunca los dos: si lo manda tu programa, la Oficina no lo envía.' },
     { k: 'pedir_telefono', tipo: 'sw', l: 'Pedir el teléfono en el chat de la web', ayuda: 'Para poder avisarle si cambia algo.', def: true },
   ],
   ventas: [

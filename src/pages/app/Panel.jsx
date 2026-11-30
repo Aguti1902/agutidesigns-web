@@ -3,7 +3,7 @@
 // /app?demo=1 enseña un negocio de ejemplo con actividad simulada.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Activity, BarChart3, Database, Bell, BookOpen, Box, CalendarCheck, CalendarPlus, Clapperboard, CreditCard, FolderOpen, Handshake, Home, Inbox, LayoutGrid, LogOut, Mail, Megaphone, Menu, MessageCircle, MessagesSquare, PenLine, Plug, Plus, Receipt, Search, Settings, Star, TrendingUp, X, LifeBuoy } from 'lucide-react';
+import { Activity, BarChart3, Database, Bell, BookOpen, Box, CalendarCheck, CalendarClock, CalendarPlus, Clapperboard, CreditCard, FolderOpen, Handshake, Home, Inbox, LayoutGrid, LogOut, Mail, Megaphone, Menu, MessageCircle, MessagesSquare, PenLine, Plug, Plus, Receipt, Search, Settings, Star, TrendingUp, X, LifeBuoy } from 'lucide-react';
 import { supabase } from '../../lib/oficinaSupabase';
 import { rutaPanel, urlRegistro, urlWeb } from '../../lib/panelRuta';
 import BotonGoogle from '../../components/ui/BotonGoogle';
@@ -16,6 +16,7 @@ import { Inicio, TeNecesitan, Conversaciones, Departamentos, Oficina } from './p
 import { Analitica, Videos, Material, Informes } from './marketing';
 import { ChatEquipo, Seo, Publicaciones, Articulos, Resenas, Crm } from './consola';
 import { Agenda, Clientes, Mejora, Plan, Facturas, Avisos, SugerenciaMejora } from './vistas2';
+import { CitasPorConfirmar } from './confirmar';
 import { CabeceraDepto } from './departamentos';
 import { Tutorial } from './ayuda';
 import { LoQueSaben } from './saben';
@@ -48,6 +49,7 @@ const GRUPOS = [
   ] },
   { t: 'Clientes', items: [
     { id: 'crm', t: 'Tu CRM', I: Database },
+    { id: 'confirmar', t: 'Citas por confirmar', I: CalendarClock, depto: 'citas' },
     { id: 'agenda', t: 'Agenda', I: CalendarCheck, depto: 'citas' },
     { id: 'clientes', t: 'Clientes potenciales', I: Handshake, depto: 'ventas' },
   ] },
@@ -74,7 +76,7 @@ const GRUPOS = [
 const VISTAS = GRUPOS.flatMap((g) => g.items);
 const DEPARTAMENTOS_IDS = ['atencion', 'citas', 'ventas', 'redes', 'google', 'contenido'];
 // Vistas que aún usan la cabecera sencilla (las nuevas traen la suya).
-const VIEJAS = ['actividad', 'agenda', 'clientes', 'publicaciones', 'resenas', 'articulos', 'mejora', 'ensenar', 'conexiones', 'plan', 'facturas', 'ajustes'];
+const VIEJAS = ['actividad', 'confirmar', 'agenda', 'clientes', 'publicaciones', 'resenas', 'articulos', 'mejora', 'ensenar', 'conexiones', 'plan', 'facturas', 'ajustes'];
 
 // Buscador global (⌘K): clientes, conversaciones, citas y lo que han hecho los agentes.
 function Buscador({ o }) {
@@ -97,7 +99,8 @@ function Buscador({ o }) {
   );
 }
 const SUB = {
-  agenda: 'Las citas que piden tus clientes. Confírmalas con un clic y se les avisa solo.',
+  confirmar: 'Las peticiones de cita que recoge tu Oficina. Apúntalas en tu programa de citas y pulsa «Confirmada»: el paciente recibe el WhatsApp al momento.',
+  agenda: 'Las citas de tus pacientes. Confírmalas con un clic y se les avisa solo.',
   clientes: 'Quién te ha pedido presupuesto y en qué punto está cada uno.',
   publicaciones: 'Historias, posts y carruseles que prepara tu agente de Redes. Tú apruebas y se publican solos.',
   resenas: 'Tus reseñas de Google y lo que les ha respondido tu agente.',
@@ -232,7 +235,7 @@ export default function Panel() {
   const citasPend = (estado.citas || []).filter((c) => c.estado === 'pendiente').length;
   const leadsNuevos = (estado.leads || []).filter((l) => l.etapa === 'nuevo').length;
   const videosPend = (estado.videos || []).filter((v) => v.estado === 'guion' || v.estado === 'revision').length;
-  const insignia = { bandeja: pend, conversaciones: sinLeer, agenda: citasPend, clientes: leadsNuevos, videos: videosPend, ensenar: faltanDatos ? '!' : 0, conexiones: estado.conexiones.some((c) => c.estado === 'conectada') ? 0 : '!' };
+  const insignia = { confirmar: citasPend, bandeja: pend, conversaciones: sinLeer, agenda: citasPend, clientes: leadsNuevos, videos: videosPend, ensenar: faltanDatos ? '!' : 0, conexiones: estado.conexiones.some((c) => c.estado === 'conectada') ? 0 : '!' };
   const urgente = { conversaciones: (estado.conversaciones || []).some((c) => c.necesita) };
   // Si se entra en una sección de un departamento no contratado, se enseña la mejora.
   const vistaReal = (() => { const it = VISTAS.find((x) => x.id === vista); return it?.depto && !tiene(it.depto) ? 'mejora' : vista; })();
@@ -298,7 +301,7 @@ export default function Panel() {
           <button className="ico top__menu" onClick={() => setMenu(true)} aria-label="Abrir menú"><Menu size={22} /></button>
           <Buscador o={o} />
           <div className="top__a">
-            {tiene('citas') && <button className="btn btn--osc btn--sm top__btn" onClick={() => ir('agenda')}><CalendarPlus size={15} /> Agenda</button>}
+            {tiene('citas') && <button className="btn btn--osc btn--sm top__btn" onClick={() => ir('confirmar')}><CalendarClock size={15} /> Por confirmar{citasPend ? ` (${citasPend})` : ''}</button>}
             <button className="btn btn--sec btn--sm top__btn" onClick={() => ir('chat')}><MessagesSquare size={15} /> Tu equipo</button>
             <button className="btn btn--sec btn--sm top__btn" onClick={() => { vistaPanel.setModo('sencilla'); ir('inicio'); }} title="Tu oficina en 3D, sin números ni gráficas"><Box size={15} /> Vista sencilla</button>
             <button className="ico top__campana" onClick={() => ir('bandeja')} aria-label={`Te necesitan: ${pend}`}><Bell size={20} />{pend > 0 && <em>{pend > 99 ? '99+' : pend}</em>}</button>
@@ -318,6 +321,7 @@ export default function Panel() {
           {vistaReal === 'oficina' && <Oficina o={o} />}
           {vistaReal === 'actividad' && <Actividad o={o} inicial={extra.filtro === 'tuyo' ? 'tuyo' : undefined} />}
           {vistaReal === 'crm' && <Crm o={o} />}
+          {vistaReal === 'confirmar' && <CitasPorConfirmar o={o} />}
           {vistaReal === 'agenda' && <Agenda o={o} />}
           {vistaReal === 'clientes' && <Clientes o={o} />}
           {vistaReal === 'publicaciones' && <Publicaciones o={o} />}

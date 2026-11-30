@@ -31,7 +31,7 @@ export const CUPO_PRUEBA = 0.25;
 export const DEPARTAMENTOS = [
   {
     id: 'atencion', nombre: 'Atención al cliente', corto: 'Atención', color: '#0047ff',
-    que: 'Contesta a tus clientes por WhatsApp y por el chat de tu web: precios, horarios, servicios y dudas. Si alguien quiere hablar contigo, te avisa.',
+    que: 'Contesta a tus pacientes por WhatsApp y por el chat de tu web: horarios, tratamientos, precios que hayas fijado y dudas. Nunca da consejos clínicos y, si hace falta, avisa a recepción.',
     hace: ['Responde al momento, también de noche', 'Usa tus precios y horarios, nunca se los inventa', 'Te avisa cuando un cliente quiere hablar contigo'],
     cupo: { n: 500, unidad: 'conversaciones' }, tokensMes: 8_000_000,
     tareas: ['Contestando a un cliente por WhatsApp', 'Pasando los horarios de esta semana', 'Avisándote: un cliente quiere hablar contigo'],
@@ -39,7 +39,7 @@ export const DEPARTAMENTOS = [
   },
   {
     id: 'citas', nombre: 'Citas y reservas', corto: 'Citas', color: '#7a5cc6',
-    que: 'Da hora a tus clientes según tu agenda, confirma las citas y manda el recordatorio el día antes para que no falte nadie.',
+    que: 'Recoge las peticiones de cita, propone las franjas libres que marques y avisa a recepción para que las confirme. Con Google Calendar, las apunta solo.',
     hace: ['Ofrece huecos libres de tu agenda', 'Confirma y recuerda cada cita', 'Recoloca a quien cancela'],
     cupo: { n: 300, unidad: 'citas gestionadas' }, tokensMes: 2_500_000,
     tareas: ['Dando hora para el jueves a las 17:00', 'Mandando los recordatorios de mañana', 'Recolocando una cita cancelada'],
@@ -47,7 +47,7 @@ export const DEPARTAMENTOS = [
   },
   {
     id: 'ventas', nombre: 'Ventas y presupuestos', corto: 'Ventas', color: '#0a8f5a',
-    que: 'Sigue a cada persona que te pide presupuesto o información, le escribe en el momento justo y no deja que ninguna se enfríe.',
+    que: 'Hace el seguimiento de cada presupuesto (ortodoncia, implantes, estética dental…) para que no se enfríe, con los mensajes que tú apruebas.',
     hace: ['Contesta cada petición de presupuesto', 'Hace el seguimiento a los 2 y a los 7 días', 'Te enseña quién está a punto de decir que sí'],
     cupo: { n: 200, unidad: 'seguimientos' }, tokensMes: 2_000_000,
     tareas: ['Contestando una petición de presupuesto', 'Enviando el seguimiento de los 2 días', 'Marcando un cliente como caliente'],

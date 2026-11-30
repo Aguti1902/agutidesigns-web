@@ -929,3 +929,33 @@
 .pf__clave { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .pf__clave input { flex: 1; min-width: 180px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--carta); color: var(--tinta); font: inherit; }
 .pf__clave small { width: 100%; color: var(--muted); }
+
+/* ---------- Versión dental · Citas por confirmar ---------- */
+.rc-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.rc-col{display:grid;gap:16px;min-width:0}
+.rc-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rc-pet{display:grid;gap:10px;padding:14px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--card,#fff)}
+.rc-pet.is-espera{border-style:dashed;opacity:.92}
+.rc-pet__h{display:flex;align-items:center;gap:10px}
+.rc-pet__q{flex:1;min-width:0;display:grid}
+.rc-pet__q small{color:var(--muted,#6b7280)}
+.rc-pet__d{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+.rc-pet__d div{display:grid}
+.rc-pet__d dt{font-size:12px;color:var(--muted,#6b7280)}
+.rc-pet__d dd{margin:0;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.rc-pet__acc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.rc-pet__acc .campo{flex:1 1 220px;min-width:0}
+.rc-otra{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--soft,rgba(15,118,110,.06))}
+.rc-otra .btn{justify-self:start}
+.rc-pet__pie{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.rc-montaje{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rc-montaje li{display:grid;gap:2px}
+.rc-montaje b{font-size:13px;color:var(--muted,#6b7280);font-weight:600}
+.rc-pasos{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.5}
+.rc-hoy{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rc-hoy li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.rc-hoy li>svg{color:#0f766e}
+.rc-hoy small{display:inline-flex;gap:4px;align-items:center;color:var(--muted,#6b7280)}
+@media (max-width:900px){.rc-grid{grid-template-columns:minmax(0,1fr)}}
+.rc-pet__acc .campo{display:grid;gap:4px;flex:1 1 240px}
+.rc-pet__acc .campo input{width:100%;min-width:0}

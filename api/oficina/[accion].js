@@ -251,14 +251,23 @@ async function cita(req, res, neg) {
     return json(res, 200, { ok: true, cita: c });
   }
   const c = esUuid(id) && await uno(`of_citas?id=eq.${id}&negocio_id=eq.${neg.id}&select=*`);
-  if (!c || !['pendiente', 'confirmada', 'cancelada', 'hecha'].includes(estado)) return json(res, 400, {});
+  if (!c || !['pendiente', 'propuesta', 'confirmada', 'cancelada', 'hecha'].includes(estado)) return json(res, 400, {});
+  if (estado === 'propuesta' && !fecha) return json(res, 400, { error: 'Pon el día y la hora que le propones.' });
   const cuando = fecha ? new Date(fecha) : (c.fecha ? new Date(c.fecha) : null);
-  await sb(`of_citas?id=eq.${c.id}`, { metodo: 'PATCH', cuerpo: { estado, ...(fecha ? { fecha: new Date(fecha).toISOString() } : {}), actualizado: new Date().toISOString() } });
-  // Aviso al cliente por el mismo canal
-  if ((estado === 'confirmada' || estado === 'cancelada') && c.conversacion_id) {
+  // «Otra hora»: se guarda la propuesta y la cita sigue esperando la respuesta del paciente. «Confirmada»: se apunta cuándo (para el tiempo medio).
+  const cambios = estado === 'propuesta' ? { estado, propuesta: cuando.toISOString() }
+    : { estado, ...(fecha ? { fecha: cuando.toISOString() } : {}), ...(estado === 'confirmada' && !c.confirmada_en ? { confirmada_en: new Date().toISOString() } : {}) };
+  await sb(`of_citas?id=eq.${c.id}`, { metodo: 'PATCH', cuerpo: { ...cambios, actualizado: new Date().toISOString() } });
+  // Aviso al paciente por el mismo canal
+  if (['confirmada', 'cancelada', 'propuesta'].includes(estado) && c.conversacion_id) {
     const conv = await uno(`of_conversaciones?id=eq.${c.conversacion_id}&select=*`);
     const f = cuando ? cuando.toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : c.cuando_texto;
-    const t = String(texto || '').trim() || (estado === 'confirmada' ? `¡Hola${c.nombre ? ` ${c.nombre}` : ''}! Te confirmamos la cita${f ? ` el ${f}` : ''}. ¡Te esperamos en ${neg.nombre}!` : `Hola${c.nombre ? ` ${c.nombre}` : ''}, lo sentimos pero no podemos darte cita${f ? ` el ${f}` : ''}. ¿Te va bien otro día?`);
+    const hola = `Hola${c.nombre ? ` ${c.nombre}` : ''}`;
+    const t = String(texto || '').trim() || ({
+      confirmada: `¡${hola}! Te confirmamos la cita${f ? ` el ${f}` : ''}. ¡Te esperamos en ${neg.nombre}!`,
+      propuesta: `${hola}, esa hora no la tenemos libre. ¿Te iría bien el ${f}? Contéstanos por aquí y te la dejamos confirmada.`,
+      cancelada: `${hola}, lo sentimos pero no podemos darte cita${f ? ` el ${f}` : ''}. ¿Te va bien otro día?`,
+    })[estado];
     if (conv && (conv.canal === 'web' || await enviarWhatsapp(neg, conv.contacto, t))) await mensaje(conv.id, neg.id, 'humano', t);
   }
   // Apuntarla en Google Calendar si está conectado
@@ -270,7 +279,7 @@ async function cita(req, res, neg) {
         start: { dateTime: cuando.toISOString() }, end: { dateTime: new Date(cuando.getTime() + 3600e3).toISOString() } }) }).catch(() => {});
   }
   if (estado === 'confirmada') await enviarACrm(neg.id, 'cita', { nombre: c.nombre, contacto: c.contacto, servicio: c.servicio, fecha: cuando?.toISOString() || null, canal: c.canal });
-  await actividad(neg.id, 'citas', `${estado === 'confirmada' ? 'Has confirmado' : estado === 'cancelada' ? 'Has rechazado' : 'Has marcado como hecha'} la cita de ${c.nombre || 'un cliente'}`, 'hecho', { cita: c.id });
+  await actividad(neg.id, 'citas', `${{ confirmada: 'Has confirmado', cancelada: 'Has rechazado', propuesta: 'Has propuesto otra hora para', pendiente: 'Has vuelto a dejar por confirmar', hecha: 'Has marcado como hecha' }[estado]} la cita de ${c.nombre || 'un paciente'}`, 'hecho', { cita: c.id });
   return json(res, 200, { ok: true });
 }
 async function lead(req, res, neg) {
@@ -739,6 +748,8 @@ async function resenasGoogle(neg) {
 
 // Recordatorio por WhatsApp el día antes de cada cita confirmada (ajuste «Recordatorio el día antes» de Citas).
 async function recordatorios(neg) {
+  const dep = await uno(`of_departamentos?negocio_id=eq.${neg.id}&depto=eq.citas&select=ajustes`).catch(() => null);
+  if (dep?.ajustes?.recordatorio === 'programa') return; // los manda Gesden u otro programa: nunca los dos
   const manana = new Date(Date.now() + 864e5); const ini = new Date(manana); ini.setUTCHours(0, 0, 0, 0); const fin = new Date(ini.getTime() + 864e5);
   const citas = await sb(`of_citas?negocio_id=eq.${neg.id}&estado=eq.confirmada&recordado=is.null&fecha=gte.${ini.toISOString()}&fecha=lt.${fin.toISOString()}&select=*`).catch(() => []);
   let n = 0;
@@ -769,7 +780,7 @@ async function cron(req, res) {
     const listo = neg.sector && neg.horarios;
     try {
       if (activo('google')) await resenasGoogle(neg);
-      if (activo('citas') && aj.citas.recordatorio) await recordatorios(neg);
+      if (activo('citas') && (aj.citas.recordatorio === true || aj.citas.recordatorio === 'oficina')) await recordatorios(neg);
       if (activo('redes') && listo && (lunes || !(await uno(`of_actividad?negocio_id=eq.${neg.id}&depto=eq.redes&detalle->>accion=eq.publicar&select=id`)))) {
         const n = Math.max(1, Math.min(7, Number(aj.redes.posts_semana) || 3)); const redes = aj.redes.redes?.length ? aj.redes.redes : ['instagram'];
         const o = await generar({ negocio: neg, depto: 'redes', maxTokens: 300 + n * 250, encargo: { tarea: 'Preparando las publicaciones de la semana', unidades: n, fin: 'Publicaciones de la semana listas para que las revises',

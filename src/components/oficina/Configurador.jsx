@@ -8,8 +8,8 @@ import './Configurador.css';
 
 const fmt = (n) => n.toLocaleString('es-ES');
 
-export default function Configurador() {
-  const [sel, setSel] = useState(['atencion', 'google']);
+export default function Configurador({ inicial = ['atencion', 'google'], recomendado = null }) {
+  const [sel, setSel] = useState(inicial);
   const [periodo, setPeriodo] = useState('mes');
   const n = sel.length;
   const anual = periodo === 'anio';
@@ -33,6 +33,14 @@ export default function Configurador() {
           <h2 className="cf-h">Elige tus departamentos.<br /><span>Paga solo por lo que usas.</span></h2>
           <p className="cf-lead">Sin puesta en marcha y con la IA incluida. Pruébalo {DIAS_PRUEBA} días gratis en el plan mensual, o ahorra un 20 % con el anual desde 2 departamentos y llévate tu web hecha.</p>
         </div>
+        {recomendado && (
+          <div className="cf-reco">
+            <span className="cf-reco__k">Recomendado para clínicas dentales</span>
+            <b>{recomendado.titulo}</b>
+            <p>{recomendado.texto}</p>
+            <button type="button" className="ag-btn ag-btn--primary ag-btn--sm" onClick={() => { setSel(recomendado.deptos); setPeriodo('mes'); }}>Elegir este paquete</button>
+          </div>
+        )}
         <div className="cf-grid">
           <ul className="cf-lista" role="group" aria-label="Departamentos">
             {DEPARTAMENTOS.map((d) => {

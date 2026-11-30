@@ -67,7 +67,7 @@
       "has": [
         {
           "type": "host",
-          "value": "panel.agutidesigns.io"
+          "value": "panel.dental.agutidesigns.io"
         }
       ],
       "headers": [
@@ -78,11 +78,6 @@
       ]
     }
   ],
-  "functions": {
-    "api/kit-descarga.js": {
-      "includeFiles": "privado/**"
-    }
-  },
   "crons": [
     {
       "path": "/api/oficina/cron",
@@ -95,10 +90,10 @@
       "has": [
         {
           "type": "host",
-          "value": "agutidesigns.io"
+          "value": "dental.agutidesigns.io"
         }
       ],
-      "destination": "https://panel.agutidesigns.io/",
+      "destination": "https://panel.dental.agutidesigns.io/",
       "permanent": false
     },
     {
@@ -106,55 +101,25 @@
       "has": [
         {
           "type": "host",
-          "value": "agutidesigns.io"
+          "value": "dental.agutidesigns.io"
         }
       ],
-      "destination": "https://panel.agutidesigns.io/:path*",
+      "destination": "https://panel.dental.agutidesigns.io/:path*",
       "permanent": false
     },
     {
-      "source": "/oficina-ia/contratar",
+      "source": "/contratar",
       "has": [
         {
           "type": "host",
-          "value": "agutidesigns.io"
+          "value": "dental.agutidesigns.io"
         }
       ],
-      "destination": "https://panel.agutidesigns.io/registro",
-      "permanent": false
-    },
-    {
-      "source": "/app",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.agutidesigns.io"
-        }
-      ],
-      "destination": "https://panel.agutidesigns.io/",
-      "permanent": false
-    },
-    {
-      "source": "/app/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.agutidesigns.io"
-        }
-      ],
-      "destination": "https://panel.agutidesigns.io/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/oficina-ia/contratar",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.agutidesigns.io"
-        }
-      ],
-      "destination": "https://panel.agutidesigns.io/registro",
+      "destination": "https://panel.dental.agutidesigns.io/registro",
       "permanent": false
     }
+  ],
+  "regions": [
+    "fra1"
   ]
 }

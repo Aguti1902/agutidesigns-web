@@ -2,9 +2,10 @@
 // dice en una frase qué está haciendo, lo que te necesita se resuelve con «Sí» o «No», y hay tres botones grandes:
 // llamar, escribir y ver la agenda. Sin números ni gráficas. Todo lo demás está en la vista completa.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Building2, CalendarCheck, CalendarPlus, Check, ChevronRight, Clapperboard, Inbox, LayoutGrid, ListChecks, MessageCircle, Phone, Send, Sparkles, Users, X } from 'lucide-react';
+import { BookOpen, Building2, CalendarCheck, CalendarClock, CalendarPlus, Check, ChevronRight, Clapperboard, Inbox, LayoutGrid, ListChecks, MessageCircle, Phone, Send, Sparkles, Users, X } from 'lucide-react';
 import { supabase } from '../../lib/oficinaSupabase';
 import { NuevaCita } from './vistas2';
+import { CitasPorConfirmar } from './confirmar';
 import { DEPTO } from '../../data/oficinaSaas';
 import { api, pendiente, MINUTOS_TAREA } from './datos';
 import { estadoDe, duracion, hora, tipoDe, uid } from './formato';
@@ -41,7 +42,7 @@ function Pendiente({ e, o, nombre, abrir }) {
     articulo: { q: `${quien} ha escrito un artículo para tu web${d.titulo ? `: «${d.titulo}»` : ''}. ¿Lo publicamos?`, ver: d.resumen, si: 'Sí, publícalo', no: 'No' },
     seguimiento: { q: `${quien} ha escrito un mensaje para un cliente que pidió presupuesto y no ha vuelto a escribir. ¿Se lo enviamos?`, ver: d.texto, si: 'Sí, envíalo', no: 'No' },
     video: { q: `${quien} tiene listo el guion de un vídeo${d.titulo ? `: «${d.titulo}»` : ''}. Solo falta que elijas la voz.`, ir: ['Ver el guion', () => abrir('video', d.video)] },
-    cita: { q: e.texto, ir: ['Ver mi agenda', () => abrir('agenda')], hecho: true },
+    cita: { q: e.texto, ir: ['Confirmarla', () => abrir('confirmar')], hecho: true },
     conversacion: { q: `Un cliente quiere hablar contigo. ${e.texto.replace(/ Último mensaje:.*$/, '')}`, ir: ['Ver y contestar', () => abrir('conv', d.conversacion)], hecho: true },
     aviso: { q: e.texto, hecho: true },
   }[tipo] || { q: e.texto, hecho: true };
@@ -274,6 +275,7 @@ const MENU = [
   { id: 'equipo', t: 'Mi equipo', I: Users, c: '#7c5cff' },
   { id: 'hoy', t: 'Lo que han hecho', I: ListChecks, c: '#14995a' },
   { id: 'chat', t: 'Escribir a mi equipo', I: MessageCircle, c: '#0ea5b7' },
+  { id: 'confirmar', t: 'Citas por confirmar', I: CalendarClock, c: '#0f766e', depto: 'citas' },
   { id: 'agenda', t: 'Mi agenda', I: CalendarCheck, c: '#d97706', depto: 'citas' },
   { id: 'ensenar', t: 'Enseñar a mi equipo', I: BookOpen, c: '#db2777' },
 ];
@@ -293,7 +295,7 @@ export function Sencilla({ o, vista, abrirPerfil, tema, banners }) {
   const nombre = useNombres(o);
   const [pag, setPagSt] = useState('oficina');
   const [llamada, setLlamada] = useState(false); const [agente, setAgente] = useState(null);
-  const [hoja, setHoja] = useState(null); const abrir = (t, id) => (['agenda', 'chat', 'ensenar'].includes(t) ? setPag(t) : setHoja({ t, id })); const cerrarHoja = () => setHoja(null);
+  const [hoja, setHoja] = useState(null); const abrir = (t, id) => (['agenda', 'confirmar', 'chat', 'ensenar'].includes(t) ? setPag(t) : setHoja({ t, id })); const cerrarHoja = () => setHoja(null);
   const setPag = (p) => { setPagSt(p); window.scrollTo(0, 0); };
   const desde = inicioHoy();
   const hechosHoy = useMemo(() => o.eventos.filter((e) => e.tipo === 'hecho' && new Date(e.creado).getTime() >= desde), [o.eventos, desde]);
@@ -304,10 +306,10 @@ export function Sencilla({ o, vista, abrirPerfil, tema, banners }) {
   const tieneCitas = o.deptos.some((d) => d.depto === 'citas');
   const citasPend = o.citas.filter((c) => c.estado === 'pendiente').length;
   const menu = MENU.filter((m) => !m.depto || o.deptos.some((d) => d.depto === m.depto));
-  const insignia = { necesitan: pend.length, agenda: citasPend };
+  const insignia = { necesitan: pend.length, confirmar: citasPend };
   const nHoy = (d) => hechosHoy.filter((e) => e.depto === d).length;
   const fecha = (() => { const t = new Date(o.ahora).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); })();
-  const movil = ['oficina', 'necesitan', 'equipo', 'chat', tieneCitas ? 'agenda' : 'ensenar'];
+  const movil = ['oficina', 'necesitan', tieneCitas ? 'confirmar' : 'equipo', 'chat', tieneCitas ? 'agenda' : 'ensenar'];
 
   const Feed = ({ n = 200 }) => (hechosHoy.length ? <ul className="sn-feed">{hechosHoy.slice(0, n).map((e) => (
     <li key={e.id} style={{ '--c': DEPTO[e.depto]?.color }}><Avatar depto={e.depto} size={36} /><p>{enFrase(nombre(e.depto), e.texto)}</p><time>{hora(e.creado)}</time></li>
@@ -386,13 +388,14 @@ export function Sencilla({ o, vista, abrirPerfil, tema, banners }) {
         </>)}
 
         {pag === 'chat' && <ChatSencillo o={o} Marco={PaginaChat} llamar={() => setLlamada(true)} />}
+        {pag === 'confirmar' && <Pagina titulo="Citas por confirmar" sub="Apúntala en tu programa de citas y pulsa «Confirmada»: el paciente recibe el WhatsApp al momento."><CitasPorConfirmar o={o} /></Pagina>}
         {pag === 'agenda' && <AgendaSencilla o={o} Marco={Pagina} />}
         {pag === 'ensenar' && <EnsenarSencillo o={o} Marco={Pagina} />}
       </main>
 
       <nav className="snx-tab" aria-label="Menú">
         {movil.map((id) => { const m = MENU.find((x) => x.id === id); return (
-          <button key={id} type="button" className={pag === id ? 'is-on' : ''} onClick={() => setPag(id)} style={{ '--c': m.c }}><m.I size={22} /><span>{{ oficina: 'Oficina', necesitan: 'Pendientes', equipo: 'Equipo', chat: 'Escribir', agenda: 'Agenda', ensenar: 'Enseñar' }[id]}</span>{insignia[id] ? <em>{insignia[id]}</em> : null}</button>
+          <button key={id} type="button" className={pag === id ? 'is-on' : ''} onClick={() => setPag(id)} style={{ '--c': m.c }}><m.I size={22} /><span>{{ oficina: 'Oficina', necesitan: 'Pendientes', equipo: 'Equipo', chat: 'Escribir', agenda: 'Agenda', confirmar: 'Confirmar', ensenar: 'Enseñar' }[id]}</span>{insignia[id] ? <em>{insignia[id]}</em> : null}</button>
         ); })}
       </nav>
 
