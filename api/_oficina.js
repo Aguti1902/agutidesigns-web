@@ -8,6 +8,9 @@ import { DEPARTAMENTOS, DEPTO, precioOficina, precioAnual, webIncluida, DIAS_PRU
 export { DEPARTAMENTOS, DEPTO, precioOficina, precioAnual, webIncluida, DIAS_PRUEBA, CUPO_PRUEBA };
 // Cupo de un departamento (reducido mientras dura la prueba gratis).
 export const cupoDe = (d, prueba) => ({ cupo_n: Math.max(1, Math.round(DEPTO[d].cupo.n * (prueba ? CUPO_PRUEBA : 1))), tokens_mes: Math.round(DEPTO[d].tokensMes * (prueba ? CUPO_PRUEBA : 1)) });
+// Etiqueta de las suscripciones de esta copia en Stripe. La Oficina general usa 'oficina-saas' y su webhook ignora
+// todo lo demás, así que las altas de clínicas dentales no entran en su base de datos (y al revés).
+export const APP_STRIPE = 'oficina-dental';
 export const stripeKey = () => process.env.STRIPE_OFICINA_KEY || process.env.STRIPE_SECRET_KEY;
 // La oficina usa su propio proyecto de Supabase (OFICINA_*); si no está, cae al de la web.
 export const sbUrl = () => (process.env.OFICINA_SUPABASE_URL || process.env.VITE_OFICINA_SUPABASE_URL || process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
@@ -200,7 +203,7 @@ export async function enviarAcceso(email, base, nombre) { // base = dirección d
 
 // ---------- alta tras el pago (idempotente: la llaman la vuelta de Stripe y el webhook) ----------
 export async function altaDesdeSesion(s, base) {
-  if (s.metadata?.app !== 'oficina-saas' || s.mode !== 'subscription' || s.status !== 'complete') return null;
+  if (s.metadata?.app !== APP_STRIPE || s.mode !== 'subscription' || s.status !== 'complete') return null;
   const email = String(s.customer_details?.email || s.customer_email || '').toLowerCase();
   const ids = limpiaDeptos(s.metadata.deptos);
   const periodo = s.metadata.periodo === 'anio' ? 'anio' : 'mes';

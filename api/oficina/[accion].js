@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import {
   stripe, sb, uno, configurado, hayBase, hayCifrado, limpiaDeptos, precioOficina, precioAnual, webIncluida, cupoDe, DIAS_PRUEBA, DEPTO, origen, panelBase, sitio, esUuid, actividad, estadoAgente,
-  negocioDeSesion, altaDesdeSesion, enviarAcceso, crearCuenta, correoPago, cifrar, firmarEstado, leerEstado, PROVEEDORES, HERRAMIENTAS_OAUTH, tokenDe, consumo, sbUrl,
+  APP_STRIPE, negocioDeSesion, altaDesdeSesion, enviarAcceso, crearCuenta, correoPago, cifrar, firmarEstado, leerEstado, PROVEEDORES, HERRAMIENTAS_OAUTH, tokenDe, consumo, sbUrl,
 } from '../_oficina.js';
 import { responderCliente, generar, llamarIA, leerJson } from '../_agente.js';
 import { cobroCentimos, IVA, IRPF, BOLSA_EXTRA, unidadesBolsa } from '../../src/data/oficinaSaas.js';
@@ -32,8 +32,8 @@ async function checkout(req, res) {
     'line_items[0][price_data][recurring][interval]': anual ? 'year' : 'month',
     'line_items[0][price_data][product_data][name]': anual ? `Oficina de IA · plan anual${webIncluida('anio', ids.length) ? ' con web incluida' : ''}` : 'Oficina de IA · plan mensual',
     'line_items[0][price_data][product_data][description]': `${anual ? precioAnual(ids.length) : precioOficina(ids.length)} € + ${IVA} % IVA − ${IRPF} % retención IRPF. Recibirás la factura completa por correo.`,
-    'metadata[app]': 'oficina-saas', 'metadata[deptos]': ids.join(','), 'metadata[nombre]': nom, 'metadata[periodo]': anual ? 'anio' : 'mes',
-    'subscription_data[metadata][app]': 'oficina-saas', 'subscription_data[metadata][deptos]': ids.join(','), 'subscription_data[metadata][periodo]': anual ? 'anio' : 'mes',
+    'metadata[app]': APP_STRIPE, 'metadata[deptos]': ids.join(','), 'metadata[nombre]': nom, 'metadata[periodo]': anual ? 'anio' : 'mes',
+    'subscription_data[metadata][app]': APP_STRIPE, 'subscription_data[metadata][deptos]': ids.join(','), 'subscription_data[metadata][periodo]': anual ? 'anio' : 'mes',
     'subscription_data[description]': ids.map((id) => DEPTO[id].nombre).join(' · '), payment_method_collection: 'always',
     ...(anual ? {} : { 'subscription_data[trial_period_days]': String(DIAS_PRUEBA), 'subscription_data[trial_settings][end_behavior][missing_payment_method]': 'cancel' }),
     // Embebido: el pago se hace dentro de nuestra página (Stripe Embedded Checkout) y vuelve a /bienvenida.
@@ -73,7 +73,7 @@ async function webhook(req, res) {
   try {
     const ev = await stripe(`events/${idEv}`); const o = ev.data?.object || {};
     if (ev.type === 'checkout.session.completed') await altaDesdeSesion(o, panelBase(req));
-    if (ev.type.startsWith('customer.subscription.') && o.metadata?.app === 'oficina-saas' && ESTADO[o.status]) {
+    if (ev.type.startsWith('customer.subscription.') && o.metadata?.app === APP_STRIPE && ESTADO[o.status]) {
       await sb(`of_negocios?stripe_subscription=eq.${encodeURIComponent(o.id)}`, { metodo: 'PATCH', cuerpo: { estado: o.pause_collection && o.status === 'active' ? 'pausado' : ESTADO[o.status] } });
       const neg = o.status === 'active' && !o.pause_collection && await uno(`of_negocios?stripe_subscription=eq.${encodeURIComponent(o.id)}&prueba_hasta=not.is.null&select=id`);
       if (neg) { // la prueba ha terminado y ha pagado: cupo completo
@@ -83,7 +83,7 @@ async function webhook(req, res) {
         if (deps[0]) await actividad(neg.id, deps[0].depto, 'Tu prueba ha terminado y tu oficina sigue en marcha con el cupo completo de cada departamento.', 'sistema');
       }
     }
-    if (ev.type === 'customer.subscription.updated' && o.metadata?.app === 'oficina-saas') {
+    if (ev.type === 'customer.subscription.updated' && o.metadata?.app === APP_STRIPE) {
       await sb(`of_negocios?stripe_subscription=eq.${encodeURIComponent(o.id)}`, { metodo: 'PATCH', cuerpo: { cancela_el: o.cancel_at_period_end || o.cancel_at ? new Date((o.cancel_at || o.current_period_end || o.items?.data?.[0]?.current_period_end) * 1000).toISOString() : null } });
     }
     if (ev.type === 'invoice.paid') {
@@ -574,7 +574,7 @@ async function bolsa(req, res, neg) {
   const sub = await stripe(`subscriptions/${neg.stripe_subscription}`);
   const desc = `Ampliación ${DEPTO[depto].nombre}: +${unidades} ${DEPTO[depto].cupo.unidad} (${mes}). ${BOLSA_EXTRA.precio} € + ${IVA} % IVA − ${IRPF} % IRPF`;
   await stripe('invoiceitems', { metodo: 'POST', datos: { customer: neg.stripe_customer, amount: String(cobroCentimos(BOLSA_EXTRA.precio)), currency: 'eur', description: desc } });
-  let inv = await stripe('invoices', { metodo: 'POST', datos: { customer: neg.stripe_customer, collection_method: 'charge_automatically', auto_advance: 'false', pending_invoice_items_behavior: 'include', description: desc, 'metadata[app]': 'oficina-saas', 'metadata[bolsa]': depto } });
+  let inv = await stripe('invoices', { metodo: 'POST', datos: { customer: neg.stripe_customer, collection_method: 'charge_automatically', auto_advance: 'false', pending_invoice_items_behavior: 'include', description: desc, 'metadata[app]': APP_STRIPE, 'metadata[bolsa]': depto } });
   inv = await stripe(`invoices/${inv.id}/finalize`, { metodo: 'POST', datos: { auto_advance: 'false' } });
   try {
     const pm = typeof sub.default_payment_method === 'string' ? sub.default_payment_method : sub.default_payment_method?.id;
