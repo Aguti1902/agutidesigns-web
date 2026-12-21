@@ -1,0 +1,69 @@
+{
+  "slug": "restaurantes-sabadell",
+  "nicho": "restaurantes",
+  "ciudad": "Sabadell",
+  "publishDate": "2026-12-21",
+  "metaTitle": "Diseño web para restaurantes en Sabadell | Agutidesigns",
+  "metaDescription": "Web para restaurantes y bares de Sabadell: menú del día siempre al día, carta en castellano y catalán, reservas para grupos y ficha de Google cuidada.",
+  "h1": "Diseño web para restaurantes en Sabadell",
+  "intro": "Creamos la web de tu restaurante, bar o cafetería en Sabadell para que quien busca dónde comer hoy vea el menú del día, la carta y el local, y pueda reservar mesa o pedir presupuesto para un grupo sin descolgar el teléfono en pleno servicio.",
+  "nota": "En una ciudad del Vallès con comida de diario, comidas familiares de fin de semana y celebraciones, el restaurante que enseña su menú actualizado y deja reservar fácil se lleva la mesa.",
+  "problemas": [
+    {
+      "t": "El menú del día es el de la semana pasada",
+      "d": "Si la web o la ficha de Google enseñan un menú antiguo, o ninguno, quien busca dónde comer entre semana elige un sitio que sí lo muestra."
+    },
+    {
+      "t": "Las comidas de grupo se atascan por teléfono",
+      "d": "Comidas de empresa, bautizos, comuniones o cumpleaños piden fecha, número de personas y menú. Sin una página que lo recoja, cada consulta es una llamada larga."
+    },
+    {
+      "t": "Carta en un idioma o en un PDF",
+      "d": "Una carta que solo está en un PDF pesado, sin versión en catalán o castellano, se lee mal en el móvil y Google no la entiende bien."
+    },
+    {
+      "t": "Un restaurante conocido en el barrio, invisible en Google",
+      "d": "Si tu ficha de Google tiene horarios dudosos o pocas fotos, el cliente nuevo no te elige aunque tu cocina sea buena."
+    }
+  ],
+  "solucion": [
+    {
+      "t": "Menú del día y carta como páginas de la web",
+      "d": "Platos, descripciones cortas y alérgenos en una página que se lee bien en el móvil, en castellano y en catalán. El menú del día lo cambias tú en un minuto."
+    },
+    {
+      "t": "Reserva de mesa y petición de presupuesto para grupos",
+      "d": "Formulario sencillo de reserva y un formulario aparte para comidas de empresa y celebraciones, donde el cliente indica fecha, personas y tipo de menú."
+    },
+    {
+      "t": "Horarios, terraza y cierres coordinados con Google",
+      "d": "Mismos horarios y mismos enlaces a carta y reserva en la web y en tu ficha de Google, incluidos los cierres por vacaciones."
+    },
+    {
+      "t": "Asistente IA para las preguntas de siempre",
+      "d": "Contesta en la web y por WhatsApp sobre horarios, alérgenos, terraza o grupos, y te pasa solo lo que necesita una persona."
+    },
+    {
+      "t": "SEO local para Sabadell y el Vallès",
+      "d": "Páginas y ficha de Google trabajadas con Sabadell y su entorno, para aparecer cuando buscan restaurante cerca. No prometemos posiciones concretas."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Puedo cambiar el menú del día yo mismo?",
+      "a": "Sí. Lo dejamos preparado para que lo actualices cada día desde el móvil, sin tocar código ni esperar a nadie."
+    },
+    {
+      "q": "¿Funciona si tengo un bar pequeño?",
+      "a": "Sí. Ajustamos el proyecto al tamaño de tu negocio: bar, cafetería, taberna o restaurante."
+    },
+    {
+      "q": "¿Podéis integrar el sistema de reservas que ya uso?",
+      "a": "Normalmente sí. Si no tienes ninguno, te proponemos una opción sencilla acorde a cómo funciona tu sala."
+    },
+    {
+      "q": "¿Cómo empezamos?",
+      "a": "Nos dejas tus datos, preparamos una propuesta con una demo de cómo quedaría tu web y te la enseñamos en una llamada corta, sin compromiso."
+    }
+  ]
+}
