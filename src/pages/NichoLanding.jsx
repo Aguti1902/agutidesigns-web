@@ -65,7 +65,7 @@ export default function NichoLanding() {
         <Problems title={`Lo que frena hoy a tu ${sectorOf(l.nicho).label.toLowerCase()} en ${l.ciudad}`} items={l.problemas} />
 
         <Pillars title="Lo que montamos para ti" lead={l.nota} items={pillars} />
-        <CaseVela />
+        {l.showCaseVela && <CaseVela />}
         <Plans audience="tu negocio" />
         <Faq items={l.faqs} title={`Preguntas sobre diseño web para ${who}`} white />
         {related.length > 0 && (
