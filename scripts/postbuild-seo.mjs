@@ -60,7 +60,7 @@ ${caseHtml()}${plansHtml()}${reviewsHtml(REVIEWS_CLINICAS)}${faqHtml(FAQ_CLINICA
 const landingBody = (l) => `${nav}<main><h1>${esc(l.h1)}</h1><p>${esc(l.intro)}</p>
 <h2>Lo que frena hoy a tu negocio en ${esc(l.ciudad)}</h2>${l.problemas.map((p) => `<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>`).join('')}
 <h2>Lo que montamos para ti</h2><p>${esc(l.nota)}</p><ul>${l.solucion.map((s) => `<li><strong>${esc(s.t)}</strong>: ${esc(s.d)}</li>`).join('')}</ul>
-${caseHtml()}${plansHtml()}${faqHtml(l.faqs)}</main>`;
+${l.showCaseVela ? caseHtml() : ''}${plansHtml()}${faqHtml(l.faqs)}</main>`;
 
 const OG = { home: '/img/og-home.jpg', clinicas: '/img/og-clinicas.jpg', casos: '/img/og-casos.jpg', sectores: '/img/og-sectores.jpg', blog: '/img/og-blog.jpg' };
 
